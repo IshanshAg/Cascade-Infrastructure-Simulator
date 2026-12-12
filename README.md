@@ -34,3 +34,46 @@ Currently under development.
 - [API Design](docs/api-design.md)
 - [Testing Plan](docs/testing-plan.md)
 - [Code0 Development Experience](docs/code0-experience.md)
+
+## Local Development
+
+### Prerequisites
+
+- Node.js 22.12+ or 24 LTS
+- npm
+- MongoDB Atlas account or local MongoDB instance
+
+### Installation
+
+Install root and application dependencies:
+
+```bash
+npm install
+npm run setup
+```
+
+Create environment files using `server/.env.example` and `client/.env.example` as references.
+
+Configure the MongoDB connection string and JWT secret in `server/.env`.
+
+### Running the Application
+
+```bash
+npm run dev
+```
+
+- Frontend: http://localhost:5173
+- Backend: http://localhost:5000
+- Health endpoint: http://localhost:5000/api/v1/health
+
+### Testing
+
+```bash
+npm test
+```
+
+### Production Build
+
+```bash
+npm run build
+```
