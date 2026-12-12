@@ -4,6 +4,7 @@ import helmet from "helmet";
 import cookieParser from "cookie-parser";
 
 import healthRoutes from "./routes/health.routes.js";
+import authRoutes from "./routes/auth.routes.js";
 
 import {
     notFound,
@@ -12,15 +13,40 @@ import {
 
 const app = express();
 
+const clientUrl =
+    process.env.CLIENT_URL || "http://localhost:5173";
+
 app.use(helmet());
 
 app.use(cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: clientUrl,
     credentials: true
 }));
 
 app.use(express.json({ limit: "1mb" }));
 app.use(cookieParser());
+
+app.use("/api/v1", (req, res, next) => {
+    const safeMethods = ["GET", "HEAD", "OPTIONS"];
+
+    if (safeMethods.includes(req.method)) {
+        return next();
+    }
+
+    const origin = req.get("origin");
+
+    if (origin && origin !== clientUrl) {
+        return res.status(403).json({
+            success: false,
+            error: {
+                code: "INVALID_ORIGIN",
+                message: "Request origin is not allowed"
+            }
+        });
+    }
+
+    next();
+});
 
 app.get("/", (req, res) => {
     res.json({
@@ -30,6 +56,7 @@ app.get("/", (req, res) => {
 });
 
 app.use("/api/v1/health", healthRoutes);
+app.use("/api/v1/auth", authRoutes);
 
 app.use(notFound);
 app.use(errorHandler);
