@@ -68,3 +68,44 @@ The current frontend is a temporary connectivity verification screen.
 - Rate limiting uses in-memory storage.
 - Project management functionality is not yet implemented.
 - Simulation result validation will be finalized with the simulation engine.
+
+## Phase 4 - Project Management
+
+### Implementation
+
+- Implemented authenticated project CRUD endpoints.
+- Added owner-scoped database queries.
+- Added MongoDB identifier validation.
+- Implemented graph validation using Zod.
+- Added infrastructure graph persistence.
+- Added associated simulation history cleanup during project deletion.
+- Implemented frontend project API services.
+- Added project state management using Zustand.
+- Created project cards and create, edit and delete dialogs.
+- Added project search, sorting and dashboard statistics.
+- Implemented the initial infrastructure Studio route.
+- Added graph validation unit tests and project API integration tests.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Project creation | Pending |
+| Project retrieval | Pending |
+| Project updates | Pending |
+| Project deletion | Pending |
+| Ownership isolation | Pending |
+| Graph persistence | Pending |
+| Graph validation tests | Pending |
+| Project integration tests | Pending |
+| Frontend build | Pending |
+| ESLint | Pending |
+
+### Known Limitations
+
+- The interactive infrastructure editor has not yet been implemented.
+- Project listing does not currently support pagination.
+- Graph updates do not use optimistic concurrency control.
+- Project deletion and simulation cleanup are not transactional.
+- Project dialogs require further keyboard accessibility testing.
+- Failure simulation and infrastructure analytics are pending.

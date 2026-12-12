@@ -14,6 +14,14 @@ The application provides an interactive graph editor, deterministic failure simu
 - Critical component analysis
 - Circular dependency detection
 - Simulation history
+- User registration and authentication
+- Personal infrastructure workspaces
+- Project creation, editing and deletion
+- Project search and sorting
+- Dashboard infrastructure statistics
+- Owner-based project authorization
+- Infrastructure graph persistence
+- Graph integrity validation
 
 ## Technology Stack
 

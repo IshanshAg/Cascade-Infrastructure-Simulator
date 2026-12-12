@@ -13,6 +13,7 @@ import Dashboard from "./pages/Dashboard";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 import useAuthStore from "./store/auth.store";
+import Studio from "./pages/Studio";
 
 function App() {
     const initialize = useAuthStore(
@@ -61,6 +62,11 @@ function App() {
                     <Route
                         path="/dashboard"
                         element={<Dashboard />}
+                    />
+
+                     <Route
+                        path="/projects/:id/studio"
+                        element={<Studio />}
                     />
 
                 </Route>
