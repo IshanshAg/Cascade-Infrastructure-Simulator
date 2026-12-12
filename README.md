@@ -22,6 +22,16 @@ The application provides an interactive graph editor, deterministic failure simu
 - Owner-based project authorization
 - Infrastructure graph persistence
 - Graph integrity validation
+- Interactive infrastructure graph editor
+- Drag-and-drop infrastructure components
+- Twelve configurable component types
+- Directed dependency modelling
+- Mandatory, optional and redundant dependencies
+- Redundancy group configuration
+- Interactive graph zooming and navigation
+- Component and dependency property editing
+- Explicit graph saving and unsaved changes tracking
+- Frontend and backend graph validation
 
 ## Technology Stack
 
@@ -42,6 +52,7 @@ Currently under development.
 - [API Design](docs/api-design.md)
 - [Testing Plan](docs/testing-plan.md)
 - [Code0 Development Experience](docs/code0-experience.md)
+- ![Infrastructure Studio](screenshots/infrastructure-studio.png)
 
 ## Local Development
 
@@ -77,7 +88,19 @@ npm run dev
 ### Testing
 
 ```bash
+## Testing
+
+Run all frontend and backend tests:
+
 npm test
+
+Run backend tests independently:
+
+npm run test:server
+
+Run frontend tests independently:
+
+npm run test:client
 ```
 
 ### Production Build

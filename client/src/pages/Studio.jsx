@@ -1,129 +1,220 @@
-import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
-import { ArrowLeft, Workflow, Network, GitBranch } from "lucide-react";
+import { useEffect } from "react";
 
-import { getProject } from "../services/project.service";
+import {
+    useParams,
+    useNavigate
+} from "react-router-dom";
 
-export default function Studio() {
+import {
+    ReactFlowProvider,
+    useReactFlow
+} from "@xyflow/react";
+
+import {
+    Network,
+    GitBranch,
+    X
+} from "lucide-react";
+
+import ComponentPalette from
+    "../features/infrastructure/ComponentPalette";
+
+import GraphCanvas from
+    "../features/infrastructure/GraphCanvas";
+
+import PropertiesPanel from
+    "../features/infrastructure/PropertiesPanel";
+
+import StudioToolbar from
+    "../features/infrastructure/StudioToolbar";
+
+import useGraphStore from "../store/graph.store";
+
+import "../features/infrastructure/studio.css";
+
+function StudioWorkspace() {
     const { id } = useParams();
+    const navigate = useNavigate();
 
-    const [project, setProject] = useState(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
+    const { screenToFlowPosition } = useReactFlow();
+
+    const project = useGraphStore(state => state.project);
+    const nodes = useGraphStore(state => state.nodes);
+    const edges = useGraphStore(state => state.edges);
+
+    const loading = useGraphStore(state => state.loading);
+    const dirty = useGraphStore(state => state.dirty);
+    const error = useGraphStore(state => state.error);
+
+    const loadProject = useGraphStore(
+        state => state.loadProject
+    );
+
+    const addNode = useGraphStore(state => state.addNode);
+
+    const clearError = useGraphStore(
+        state => state.clearError
+    );
+
+    const reset = useGraphStore(state => state.reset);
 
     useEffect(() => {
-        let active = true;
+        loadProject(id);
 
-        const loadProject = async () => {
-            setLoading(true);
-            setError("");
+        return () => reset();
+    }, [id, loadProject, reset]);
 
-            try {
-                const data = await getProject(id);
+    useEffect(() => {
+        const handleBeforeUnload = event => {
+            if (!dirty) return;
 
-                if (active) {
-                    setProject(data);
-                }
-            } catch (error) {
-                if (active) {
-                    setError(
-                        error.response?.data?.error?.message ||
-                        "Unable to load project."
-                    );
-                }
-            } finally {
-                if (active) {
-                    setLoading(false);
-                }
-            }
+            event.preventDefault();
+            event.returnValue = "";
         };
 
-        loadProject();
+        window.addEventListener(
+            "beforeunload",
+            handleBeforeUnload
+        );
 
         return () => {
-            active = false;
+            window.removeEventListener(
+                "beforeunload",
+                handleBeforeUnload
+            );
         };
-    }, [id]);
+    }, [dirty]);
+
+    const handleBack = () => {
+        if (
+            dirty &&
+            !window.confirm(
+                "You have unsaved changes. Leave without saving?"
+            )
+        ) {
+            return;
+        }
+
+        navigate("/dashboard");
+    };
+
+    const handleAddComponent = type => {
+        const canvas = document.querySelector(
+            ".studio-canvas"
+        );
+
+        if (!canvas) return;
+
+        const bounds = canvas.getBoundingClientRect();
+
+        const position = screenToFlowPosition({
+            x: bounds.left + bounds.width / 2 - 95,
+            y: bounds.top + bounds.height / 2 - 30
+        });
+
+        const offset = (nodes.length % 6) * 20;
+
+        addNode(type, {
+            x: position.x + offset,
+            y: position.y + offset
+        });
+    };
+
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center
+                            justify-center text-sm text-slate-400">
+                Loading infrastructure...
+            </div>
+        );
+    }
+
+    if (!project || project._id !== id) {
+        return (
+            <div className="min-h-screen flex flex-col
+                            items-center justify-center gap-4">
+
+                <p className="text-sm text-red-400">
+                    {error || "Project unavailable."}
+                </p>
+
+                <button
+                    onClick={() => navigate("/dashboard")}
+                    className="text-sm text-blue-400"
+                >
+                    Back to projects
+                </button>
+
+            </div>
+        );
+    }
 
     return (
-        <div className="min-h-screen bg-[#0d1117]">
+        <div className="studio-layout">
 
-            <header className="border-b border-slate-800
-                               px-6 py-4 flex items-center gap-4">
+            <StudioToolbar onBack={handleBack} />
 
-                <Link
-                    to="/dashboard"
-                    aria-label="Back to dashboard"
-                    className="text-slate-400 hover:text-white"
+            {error && (
+                <div
+                    role="alert"
+                    className="flex justify-between items-center
+                               bg-red-950/40 border-b border-red-900
+                               px-4 py-2 text-xs text-red-300"
                 >
-                    <ArrowLeft size={20} />
-                </Link>
+                    <span>{error}</span>
 
-                <Workflow size={22} className="text-blue-400" />
+                    <button
+                        onClick={clearError}
+                        aria-label="Dismiss error"
+                    >
+                        <X size={15} />
+                    </button>
 
-                <h1 className="font-medium">
-                    {loading
-                        ? "Loading project..."
-                        : project?.name || "Infrastructure Studio"}
-                </h1>
+                </div>
+            )}
 
-            </header>
+            <div className="studio-workspace">
 
-            <main className="max-w-5xl mx-auto px-6 py-10">
+                <ComponentPalette
+                    onAdd={handleAddComponent}
+                />
 
-                {loading ? (
-                    <p className="text-sm text-slate-400">
-                        Loading infrastructure...
-                    </p>
-                ) : error ? (
-                    <p role="alert" className="text-red-400 text-sm">
-                        {error}
-                    </p>
-                ) : project && (
-                    <>
-                        <h2 className="text-2xl font-semibold">
-                            Infrastructure Studio
-                        </h2>
+                <GraphCanvas />
 
-                        <p className="text-sm text-slate-400 mt-2">
-                            {project.description || "No description"}
-                        </p>
+                <PropertiesPanel />
 
-                        <div className="flex gap-6 mt-6
-                                        text-sm text-slate-400">
+            </div>
 
-                            <span className="flex items-center gap-2">
-                                <Network size={17} />
-                                {project.nodes.length} components
-                            </span>
+            <footer className="studio-footer">
 
-                            <span className="flex items-center gap-2">
-                                <GitBranch size={17} />
-                                {project.edges.length} dependencies
-                            </span>
+                <div className="flex items-center gap-5">
 
-                        </div>
+                    <span className="flex items-center gap-2">
+                        <Network size={13} />
+                        {nodes.length}/100 components
+                    </span>
 
-                        <div className="mt-8 rounded-lg
-                                        border border-dashed
-                                        border-slate-700
-                                        py-28 text-center">
+                    <span className="flex items-center gap-2">
+                        <GitBranch size={13} />
+                        {edges.length}/500 dependencies
+                    </span>
 
-                            <Workflow
-                                size={40}
-                                className="mx-auto text-slate-600"
-                            />
+                </div>
 
-                            <p className="mt-4 text-slate-400 text-sm">
-                                Infrastructure editor coming next.
-                            </p>
+                <span>
+                    Cascade Infrastructure Studio
+                </span>
 
-                        </div>
-                    </>
-                )}
-
-            </main>
+            </footer>
 
         </div>
+    );
+}
+
+export default function Studio() {
+    return (
+        <ReactFlowProvider>
+            <StudioWorkspace />
+        </ReactFlowProvider>
     );
 }
