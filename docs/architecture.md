@@ -113,3 +113,53 @@ These are deterministic model-based metrics rather than measured production reli
 Simulation execution is read-only. The original infrastructure graph is not modified by simulation results.
 
 Simulation history persistence is implemented separately.
+
+## Simulation Workspace
+
+The Simulation Lab provides an interactive, read-only representation of saved infrastructure graphs.
+
+### Frontend Components
+
+| Component | Responsibility |
+|---|---|
+| Simulation | Workspace composition and project initialization |
+| SimulationToolbar | Simulation execution and navigation |
+| SimulationCanvas | Infrastructure status visualization |
+| SimulationNode | Component-level status representation |
+| FailurePanel | Failure selection and recovery controls |
+| SimulationMetrics | Blast radius and availability visualization |
+| PropagationPanel | State transitions and failure explanations |
+| Simulation Store | Failure selection, API execution and recovery state |
+| Simulation Utilities | Graph overlays and recovery calculations |
+
+### Simulation Workflow
+
+1. Load the saved infrastructure graph.
+2. Execute a baseline simulation.
+3. Select one or more components for failure.
+4. Submit selected component identifiers to the simulation API.
+5. Display the returned component states and metrics.
+6. Inspect propagation transitions and failure explanations.
+7. Recover individual components or restore all components.
+
+### State Isolation
+
+Simulation state is maintained separately from infrastructure editor state.
+
+The original infrastructure graph remains unchanged. Component statuses are applied as presentation overlays derived from the backend simulation response.
+
+Pending failure selections are distinguished from applied simulation results.
+
+### Recovery Analysis
+
+Recovery is performed by executing a new simulation with a reduced set of directly failed components.
+
+The previous and current simulation results are compared to calculate:
+
+- Components with improved states.
+- Blast radius reduction in percentage points.
+- Availability improvement in percentage points.
+
+### Navigation
+
+Unsaved infrastructure changes must be saved before navigating from the Infrastructure Studio to the Simulation Lab.

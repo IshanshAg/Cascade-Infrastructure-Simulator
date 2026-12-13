@@ -32,43 +32,79 @@ import useGraphStore from "../store/graph.store";
 
 import "../features/infrastructure/studio.css";
 
+
 function StudioWorkspace() {
+
     const { id } = useParams();
+
     const navigate = useNavigate();
 
     const { screenToFlowPosition } = useReactFlow();
 
+
+    // ============================================
+    // GRAPH STORE STATE
+    // ============================================
+
     const project = useGraphStore(state => state.project);
+
     const nodes = useGraphStore(state => state.nodes);
+
     const edges = useGraphStore(state => state.edges);
 
     const loading = useGraphStore(state => state.loading);
+
     const dirty = useGraphStore(state => state.dirty);
+
     const error = useGraphStore(state => state.error);
+
+
+    // ============================================
+    // GRAPH STORE ACTIONS
+    // ============================================
 
     const loadProject = useGraphStore(
         state => state.loadProject
     );
 
-    const addNode = useGraphStore(state => state.addNode);
+    const addNode = useGraphStore(
+        state => state.addNode
+    );
 
     const clearError = useGraphStore(
         state => state.clearError
     );
 
-    const reset = useGraphStore(state => state.reset);
+    const reset = useGraphStore(
+        state => state.reset
+    );
+
+
+    // ============================================
+    // LOAD PROJECT
+    // ============================================
 
     useEffect(() => {
+
         loadProject(id);
 
         return () => reset();
+
     }, [id, loadProject, reset]);
 
+
+    // ============================================
+    // UNSAVED CHANGES PROTECTION
+    // ============================================
+
     useEffect(() => {
+
         const handleBeforeUnload = event => {
+
             if (!dirty) return;
 
             event.preventDefault();
+
             event.returnValue = "";
         };
 
@@ -78,14 +114,22 @@ function StudioWorkspace() {
         );
 
         return () => {
+
             window.removeEventListener(
                 "beforeunload",
                 handleBeforeUnload
             );
         };
+
     }, [dirty]);
 
+
+    // ============================================
+    // BACK TO DASHBOARD
+    // ============================================
+
     const handleBack = () => {
+
         if (
             dirty &&
             !window.confirm(
@@ -98,7 +142,56 @@ function StudioWorkspace() {
         navigate("/dashboard");
     };
 
+
+    // ============================================
+    // HANDLE SIMULATION
+    // ============================================
+
+    const handleSimulate = async () => {
+
+        const state = useGraphStore.getState();
+
+        // Prevent simulation while saving
+        if (state.saving) return;
+
+        // Check for unsaved infrastructure changes
+        if (state.dirty) {
+
+            const confirmed = window.confirm(
+                "Save infrastructure changes before simulation?"
+            );
+
+            if (!confirmed) return;
+
+            // Save the latest infrastructure graph
+            const saved = await state.saveProjectGraph();
+
+            if (!saved) return;
+
+            // Retrieve the latest graph state
+            const latest = useGraphStore.getState();
+
+            // Prevent navigation if changes remain
+            // or the active project has changed
+            if (
+                latest.dirty ||
+                latest.project?._id !== id
+            ) {
+                return;
+            }
+        }
+
+        // Navigate to simulation workspace
+        navigate(`/projects/${id}/simulation`);
+    };
+
+
+    // ============================================
+    // ADD INFRASTRUCTURE COMPONENT
+    // ============================================
+
     const handleAddComponent = type => {
+
         const canvas = document.querySelector(
             ".studio-canvas"
         );
@@ -120,19 +213,35 @@ function StudioWorkspace() {
         });
     };
 
+
+    // ============================================
+    // LOADING STATE
+    // ============================================
+
     if (loading) {
+
         return (
-            <div className="min-h-screen flex items-center
-                            justify-center text-sm text-slate-400">
+            <div
+                className="min-h-screen flex items-center
+                           justify-center text-sm text-slate-400"
+            >
                 Loading infrastructure...
             </div>
         );
     }
 
+
+    // ============================================
+    // PROJECT ERROR STATE
+    // ============================================
+
     if (!project || project._id !== id) {
+
         return (
-            <div className="min-h-screen flex flex-col
-                            items-center justify-center gap-4">
+            <div
+                className="min-h-screen flex flex-col
+                           items-center justify-center gap-4"
+            >
 
                 <p className="text-sm text-red-400">
                     {error || "Project unavailable."}
@@ -149,18 +258,33 @@ function StudioWorkspace() {
         );
     }
 
+
+    // ============================================
+    // INFRASTRUCTURE STUDIO LAYOUT
+    // ============================================
+
     return (
         <div className="studio-layout">
 
-            <StudioToolbar onBack={handleBack} />
+            {/* Studio Toolbar */}
+
+            <StudioToolbar
+                onBack={handleBack}
+                onSimulate={handleSimulate}
+            />
+
+
+            {/* Error Notification */}
 
             {error && (
+
                 <div
                     role="alert"
                     className="flex justify-between items-center
                                bg-red-950/40 border-b border-red-900
                                px-4 py-2 text-xs text-red-300"
                 >
+
                     <span>{error}</span>
 
                     <button
@@ -173,30 +297,48 @@ function StudioWorkspace() {
                 </div>
             )}
 
+
+            {/* Main Workspace */}
+
             <div className="studio-workspace">
+
+                {/* Component Palette */}
 
                 <ComponentPalette
                     onAdd={handleAddComponent}
                 />
 
+                {/* Infrastructure Canvas */}
+
                 <GraphCanvas />
+
+                {/* Component Properties */}
 
                 <PropertiesPanel />
 
             </div>
+
+
+            {/* Studio Footer */}
 
             <footer className="studio-footer">
 
                 <div className="flex items-center gap-5">
 
                     <span className="flex items-center gap-2">
+
                         <Network size={13} />
+
                         {nodes.length}/100 components
+
                     </span>
 
                     <span className="flex items-center gap-2">
+
                         <GitBranch size={13} />
+
                         {edges.length}/500 dependencies
+
                     </span>
 
                 </div>
@@ -211,10 +353,18 @@ function StudioWorkspace() {
     );
 }
 
+
+// ============================================
+// REACT FLOW PROVIDER
+// ============================================
+
 export default function Studio() {
+
     return (
         <ReactFlowProvider>
+
             <StudioWorkspace />
+
         </ReactFlowProvider>
     );
 }

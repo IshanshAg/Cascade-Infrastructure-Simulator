@@ -43,6 +43,17 @@ The application provides an interactive graph editor, deterministic failure simu
 - Authenticated simulation REST APIs
 - Automated simulation engine testing
 - Simulation performance benchmarking
+- Interactive infrastructure Simulation Lab
+- Single and multiple component failure selection
+- Real-time visualization of simulated component states
+- Blast radius and availability dashboard
+- Cascading failure propagation log
+- Component-level failure explanations
+- Circular dependency warnings
+- Individual component recovery
+- Complete infrastructure recovery
+- Before-and-after recovery metrics
+- Read-only simulation overlays
 
 ## Technology Stack
 
@@ -73,6 +84,19 @@ Benchmark results:
 - P95 execution time: [Actual result]
 - Maximum execution time: [Actual result]
 
+## Running a Failure Simulation
+
+1. Create an infrastructure project.
+2. Add components and configure their dependencies in the Infrastructure Studio.
+3. Save the infrastructure graph.
+4. Open the Simulation Lab using the Simulate button.
+5. Select one or more components to fail.
+6. Run the simulation.
+7. Inspect component states, blast radius and propagation results.
+8. Recover individual components or restore the complete infrastructure.
+
+Simulation results do not modify the original infrastructure graph.
+
 ## Documentation
 
 - [Requirements](docs/requirements.md)
@@ -81,6 +105,8 @@ Benchmark results:
 - [Testing Plan](docs/testing-plan.md)
 - [Code0 Development Experience](docs/code0-experience.md)
 - ![Infrastructure Studio](screenshots/infrastructure-studio.png)
+- ![Failure Simulation](screenshots/simulation-cascade.png)
+- ![Recovery Analysis](screenshots/simulation-recovery.png)
 
 ## Local Development
 

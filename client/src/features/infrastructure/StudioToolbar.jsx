@@ -2,14 +2,18 @@ import {
     ArrowLeft,
     Save,
     Maximize,
-    Workflow
+    Workflow,
+    FlaskConical
 } from "lucide-react";
 
 import { useReactFlow } from "@xyflow/react";
 
 import useGraphStore from "../../store/graph.store";
 
-export default function StudioToolbar({ onBack }) {
+export default function StudioToolbar({
+    onBack,
+    onSimulate
+}) {
     const { fitView } = useReactFlow();
 
     const project = useGraphStore(state => state.project);
@@ -22,6 +26,8 @@ export default function StudioToolbar({ onBack }) {
 
     return (
         <header className="studio-toolbar">
+
+            {/* Left Section */}
 
             <div className="flex items-center gap-3 min-w-0">
 
@@ -55,7 +61,11 @@ export default function StudioToolbar({ onBack }) {
 
             </div>
 
+            {/* Right Section */}
+
             <div className="flex items-center gap-3">
+
+                {/* Save Status */}
 
                 <span
                     role="status"
@@ -72,6 +82,8 @@ export default function StudioToolbar({ onBack }) {
                             : "All changes saved"}
                 </span>
 
+                {/* Fit View Button */}
+
                 <button
                     onClick={() =>
                         fitView({
@@ -84,6 +96,19 @@ export default function StudioToolbar({ onBack }) {
                     <Maximize size={15} />
                     Fit view
                 </button>
+
+                {/* Simulate Button */}
+
+                <button
+                    onClick={onSimulate}
+                    disabled={saving}
+                    className="studio-secondary-button"
+                >
+                    <FlaskConical size={15} />
+                    Simulate
+                </button>
+
+                {/* Save Graph Button */}
 
                 <button
                     onClick={saveProjectGraph}
