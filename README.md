@@ -64,23 +64,23 @@ Cascade provides a visual environment for modelling these dependencies and evalu
 
 ### Dashboard
 
-![Dashboard](screenshots/02-dashboard.png)
+![Dashboard](screenshots/Dashboard.png)
 
 ### Infrastructure Studio
 
-![Infrastructure Studio](screenshots/03-infrastructure-studio.png)
+![Infrastructure Studio](screenshots/Infrastructure-Studio.png)
 
 ### Failure Simulation
 
-![Failure Simulation](screenshots/04-failure-simulation.png)
+![Failure Simulation](screenshots/simulation-cascade.png)
 
 ### Infrastructure Analytics
 
-![Analytics](screenshots/06-analytics.png)
+![Analytics](screenshots/analytics-dashboard.png)
 
 ### Scenario Comparison
 
-![Scenario Comparison](screenshots/08-scenario-comparison.png)
+![Scenario Comparison](screenshots/scenario-comparison.png)
 
 ## Technology Stack
 
