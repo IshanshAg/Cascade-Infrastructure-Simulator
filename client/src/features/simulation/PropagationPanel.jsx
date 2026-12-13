@@ -52,14 +52,14 @@ export default function PropagationPanel() {
             <div className="p-4 border-b border-slate-800">
 
                 <div className="flex items-center gap-2">
-                    <Activity size={16} />
+                    <Activity aria-hidden="true" size={16} />
 
                     <h2 className="text-sm font-semibold">
                         Propagation log
                     </h2>
                 </div>
 
-                <p className="text-xs text-slate-500 mt-2">
+                <p className="text-xs text-slate-400 mt-2">
                     Algorithmic state transitions
                 </p>
 
@@ -70,7 +70,7 @@ export default function PropagationPanel() {
                     key={warning.code}
                     className="simulation-warning"
                 >
-                    <AlertTriangle size={16} />
+                    <AlertTriangle aria-hidden="true" size={16} />
 
                     <p className="text-xs">
                         {warning.message}
@@ -105,7 +105,7 @@ export default function PropagationPanel() {
             <div className="p-4">
 
                 {result.propagation.length === 0 ? (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                         No failure propagation detected.
                     </p>
                 ) : (
@@ -138,7 +138,7 @@ export default function PropagationPanel() {
                                         </p>
 
                                         <p className="text-[10px]
-                                                      text-slate-500 mt-1">
+                                                      text-slate-400 mt-1">
 
                                             {STATUS_CONFIG[
                                                 transition.from
@@ -176,7 +176,7 @@ export default function PropagationPanel() {
                 </h3>
 
                 {result.affectedComponents.length === 0 && (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                         All components are operational.
                     </p>
                 )}

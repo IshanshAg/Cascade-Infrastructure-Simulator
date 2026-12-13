@@ -11,10 +11,15 @@ atlas-credentials.env
 # Build files
 dist/
 build/
+coverage/
 
 # Logs
 *.log
+npm-debug.log*
 
 # Operating system
 .DS_Store
 Thumbs.db
+
+.vscode/
+.idea/

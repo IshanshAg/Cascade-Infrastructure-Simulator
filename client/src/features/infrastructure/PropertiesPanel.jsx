@@ -56,7 +56,7 @@ export default function PropertiesPanel() {
             <div className="p-4 border-b border-slate-800">
 
                 <div className="flex items-center gap-2">
-                    <Settings2 size={16} />
+                    <Settings2 aria-hidden="true" size={16} />
                     <h2 className="text-sm font-semibold">
                         Properties
                     </h2>
@@ -67,7 +67,7 @@ export default function PropertiesPanel() {
             {node ? (
                 <div className="p-4 space-y-5">
 
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                         Component configuration
                     </p>
 
@@ -81,7 +81,7 @@ export default function PropertiesPanel() {
                         </label>
 
                         <input
-                            id="node-label"
+                            id="node-label" name="node-label"
                             className="studio-input"
                             value={node.data.label}
                             maxLength={100}
@@ -116,7 +116,7 @@ export default function PropertiesPanel() {
                         </label>
 
                         <textarea
-                            id="node-description"
+                            id="node-description" name="node-description"
                             className="studio-input resize-y"
                             rows={4}
                             maxLength={500}
@@ -161,9 +161,12 @@ export default function PropertiesPanel() {
 
                     <button
                         className="studio-delete-button"
-                        onClick={() => removeNode(node.id)}
+                        onClick={() => {
+                            removeNode(node.id);
+                            document.querySelector(".studio-palette summary, .studio-palette input")?.focus();
+                        }}
                     >
-                        <Trash2 size={15} />
+                        <Trash2 aria-hidden="true" size={15} />
                         Delete component
                     </button>
 
@@ -174,7 +177,7 @@ export default function PropertiesPanel() {
                     <div className="flex items-center gap-2
                                     text-slate-400 text-xs">
 
-                        <GitBranch size={15} />
+                        <GitBranch aria-hidden="true" size={15} />
                         Dependency configuration
 
                     </div>
@@ -211,7 +214,7 @@ export default function PropertiesPanel() {
                         </label>
 
                         <select
-                            id="dependency-type"
+                            id="dependency-type" name="dependency-type"
                             className="studio-input"
                             value={edge.data.dependencyType}
                             onChange={event =>
@@ -246,7 +249,7 @@ export default function PropertiesPanel() {
                             </label>
 
                             <input
-                                id="dependency-group"
+                                id="dependency-group" name="dependency-group"
                                 className="studio-input"
                                 placeholder="e.g. database-cluster"
                                 maxLength={100}
@@ -258,7 +261,7 @@ export default function PropertiesPanel() {
                                 }
                             />
 
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-slate-400">
                                 Use the same group ID for alternative
                                 dependencies of the same component.
                             </p>
@@ -282,9 +285,12 @@ export default function PropertiesPanel() {
 
                     <button
                         className="studio-delete-button"
-                        onClick={() => removeEdge(edge.id)}
+                        onClick={() => {
+                            removeEdge(edge.id);
+                            document.querySelector(".studio-palette summary, .studio-palette input")?.focus();
+                        }}
                     >
-                        <Trash2 size={15} />
+                        <Trash2 aria-hidden="true" size={15} />
                         Delete dependency
                     </button>
 
@@ -292,16 +298,16 @@ export default function PropertiesPanel() {
             ) : (
                 <div className="p-6 text-center">
 
-                    <Settings2
+                    <Settings2 aria-hidden="true"
                         size={30}
-                        className="mx-auto text-slate-600"
+                        className="mx-auto text-slate-400"
                     />
 
                     <p className="text-sm text-slate-400 mt-4">
                         Nothing selected
                     </p>
 
-                    <p className="text-xs text-slate-500 mt-2">
+                    <p className="text-xs text-slate-400 mt-2">
                         Select a component or dependency
                         to configure its properties.
                     </p>

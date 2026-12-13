@@ -10,6 +10,10 @@ import {
     detectCycles
 } from "../engine/cycleDetection.js";
 
+import {
+    graphFingerprint
+} from "../utils/graphFingerprint.js";
+
 function createError(statusCode, code, message) {
     const error = new Error(message);
 
@@ -79,7 +83,13 @@ export async function simulateProject(
     return {
         projectId: project._id,
         projectName: project.name,
-        ...result
+
+        ...result,
+
+        graphFingerprint: graphFingerprint(
+            project.nodes,
+            project.edges
+        )
     };
 }
 

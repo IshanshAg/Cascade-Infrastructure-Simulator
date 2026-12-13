@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const saveSimulationSchema = z.object({
+
     name: z.string()
         .trim()
         .min(1)
@@ -14,10 +15,16 @@ export const saveSimulationSchema = z.object({
 
     failedNodeIds: z.array(
         z.string().trim().min(1).max(100)
-    ).max(100)
+    ).max(100),
+
+    graphFingerprint: z.string()
+        .regex(/^[a-f0-9]{64}$/)
+
 }).strict();
 
+
 export const historyQuerySchema = z.object({
+
     page: z.coerce.number()
         .int()
         .min(1)
@@ -28,4 +35,5 @@ export const historyQuerySchema = z.object({
         .min(1)
         .max(50)
         .default(10)
+
 });

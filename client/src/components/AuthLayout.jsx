@@ -12,7 +12,7 @@ export default function AuthLayout({
             <div className="w-full max-w-sm">
 
                 <div className="flex items-center gap-3 mb-10">
-                    <Workflow size={28} className="text-blue-400" />
+                    <Workflow aria-hidden="true" size={28} className="text-blue-400" />
 
                     <span className="text-xl font-semibold
                                      tracking-tight">
@@ -30,7 +30,7 @@ export default function AuthLayout({
 
                 {children}
 
-                <p className="text-xs text-slate-500 mt-10">
+                <p className="text-xs text-slate-400 mt-10">
                     Infrastructure dependency simulator
                 </p>
 

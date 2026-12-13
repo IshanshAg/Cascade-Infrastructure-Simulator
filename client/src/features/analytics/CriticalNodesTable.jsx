@@ -13,24 +13,24 @@ export default function CriticalNodesTable({ nodes }) {
                 Critical component ranking
             </h2>
 
-            <p className="text-xs text-slate-500 mt-2">
+            <p className="text-xs text-slate-400 mt-2">
                 Ranked by the impact of each component
                 failing independently.
             </p>
 
-            <div className="overflow-x-auto mt-4">
+            <div className="overflow-x-auto mt-4" tabIndex={0} role="region" aria-label="Critical component ranking">
 
                 <table className="analytics-table">
 
                     <thead>
                         <tr>
-                            <th>Rank</th>
-                            <th>Component</th>
-                            <th>Blast radius</th>
-                            <th>Cascading impact</th>
-                            <th>Availability</th>
-                            <th>SPOF</th>
-                            <th>Risk</th>
+                            <th scope="col">Rank</th>
+                            <th scope="col">Component</th>
+                            <th scope="col">Blast radius</th>
+                            <th scope="col">Cascading impact</th>
+                            <th scope="col">Availability</th>
+                            <th scope="col">SPOF</th>
+                            <th scope="col">Risk</th>
                         </tr>
                     </thead>
 
@@ -47,7 +47,7 @@ export default function CriticalNodesTable({ nodes }) {
                                     </p>
 
                                     <p className="text-xs
-                                                  text-slate-500">
+                                                  text-slate-400">
                                         {node.componentType}
                                     </p>
                                 </td>
@@ -82,7 +82,7 @@ export default function CriticalNodesTable({ nodes }) {
                 </table>
 
                 {nodes.length === 0 && (
-                    <p className="text-xs text-slate-500 py-4">
+                    <p className="text-xs text-slate-400 py-4">
                         No components to analyze.
                     </p>
                 )}

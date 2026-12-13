@@ -60,3 +60,73 @@ The architecture review helped identify potential implementation problems before
 ### Independent Verification
 
 Pending manual walkthrough of dependency examples and automated engine tests during implementation.
+
+
+## Activity 05 — Final Security and Production Readiness Review
+
+### Objective
+
+Assess Cascade’s authentication, graph correctness, simulation history, performance and deployment readiness before release.
+
+### AI Assistance
+
+**Tool** — Code0 VS Code extension
+
+The supplied [Code0 response](code0/activity-05-final-review.md) contains 27 numbered observations and a deployment checklist. The original prompt was unavailable. The severity labels below are Code0’s ratings. Decisions reflect an independent assessment of Cascade’s current scope. Planned checks and accepted recommendations remain open unless evidence is listed.
+
+### Recommendations and Independent Evaluation
+
+| Recommendation | Severity | Decision | Reason | Verification |
+|---|---|---|---|---|
+| 1. Add CSRF tokens | Critical | Review coverage first | The quoted middleware rejects mismatched origins and missing origins with the named auth cookie. The claimed bypass was not demonstrated. | Earlier logout request without Origin returned 403. Check cookie name, route coverage and allowed, absent, foreign and null origins on all mutations. |
+| 2. Validate history snapshots | Critical | Accept validation goal | Schema checks could prevent corrupt replay data. Mixed fields alone do not establish injection. Preserve older snapshot formats. | Earlier snapshot preservation test passed. Test malformed writes and older records separately. |
+| 3. Rotate signing keys | High | Plan rotation, defer multiple keys | Decide whether sessions must survive rotation before adding key IDs. | Rehearse replacement and retired-key rejection in staging. |
+| 4. Require Strict cookies | High | Retain Lax provisionally | The review identified no state-changing GET. Strict would affect visits from external links. | Audit safe methods and test real browser navigation before release. |
+| 5. Improve password screening | High | Evaluate common-password rejection | A character-class regex does not identify common passwords. | Test weak examples, passphrases and UTF-8 length boundaries. |
+| 6. Require one target per redundancy group | High | Reject | Order Service needs distinct primary and replica targets. Group alternatives by dependent and group ID. | Earlier single database failure gave 12.5% impact and dual failure gave 62.5%. |
+| 7. Optimize critical rankings | High | Measure first | The quoted loop runs 100 simulations for 100 nodes. The headline says 10,000 incorrectly. | Benchmark the full analytics request and check rate limits. |
+| 8. Add rotating refresh tokens | Medium | Defer | Adds persistence, revocation and reuse handling. Review session lifetime separately. | Test expiry, logout and subsequent access. |
+| 9. Move origin checks before limiting | Medium | Retain order pending evidence | Consuming quota on rejected requests does not demonstrate a bypass. | Check 403 and 429 behavior under controlled test traffic. |
+| 10. Configure CSP | Medium | Verify deployed headers | The Helmet call alone does not show which policy reaches the frontend HTML. | Inspect actual document headers and test charts and React Flow. |
+| 11. Add a project-only index | Medium | Defer | The cited compound index already starts with projectId. | Compare query plans with representative test records. |
+| 12. Reject missing redundancy IDs | Medium | Accept targeted tests | Missing IDs could merge unrelated alternatives. Confirm the existing validator before duplicating checks. | Test null, empty and whitespace IDs and reuse across dependents. |
+| 13. Remove baseline simulation | Medium | Retain | The store uses the complete server result, including its fingerprint. A client hash alone cannot replace it. | Inspected client/src/store/simulation.store.js. |
+| 14. Add an unload warning | Medium | Already present | Studio registers and removes a dirty-state listener. | Inspected client/src/pages/Studio.jsx. Check reload and internal navigation separately. |
+| 15. Deduplicate rotated cycles | Medium | Reproduce first | A path slice alone does not prove duplicate traversal. | Test a triangle, rotated input order and overlapping directed cycles. |
+| 16. Clarify availability | Medium | Accept clarification | Degraded components remain available to dependents. Keep degraded counts visible. | Earlier cache failure showed one degraded component. Check displayed percentages. |
+| 17. Lower graph request limit | Medium | Retain existing limit pending measurement | The review itself cites a 1 MB global limit. | Test a maximum valid graph and oversized JSON. |
+| 18. Cache or replace ranking traversal | Medium | Merge with 7 | A topological pass assumes an acyclic graph. Cascade supports cycles and grouped dependencies. | Require equivalent rankings and cache invalidation tests before adoption. |
+| 19. Hide server errors | Low | Verify current behavior | The quoted branch already masks 500 responses. | Check production-mode responses and logs with a controlled error. |
+| 20. Add request IDs | Low | Defer | Useful for tracing across services. No current tracing requirement was documented. | If adopted, match response IDs to logs. |
+| 21. Disable recovery while busy | Low | Already present | FailurePanel disables recovery when running or pending. The store guards concurrent execution. | Inspected FailurePanel.jsx and simulation.store.js. |
+| 22. Review recovery precedence | Low | Retain | Degraded ranks below unavailable as intended. | Confirmed values 1 and 2 in simulation.utils.js. |
+| 23. Add health endpoint | Low | Verify existing route first | Code0 acknowledged it had not inspected the imported route. | Check healthy and disconnected database responses in isolation. |
+| 24. Bound canvas coordinates | Low | Defer arbitrary limits | Fixed bounds may reject valid layouts. | Test extreme positions and Fit view before selecting bounds. |
+| 25. Automate dependency audits | Low | Accept follow-up | Review both dependency trees and CI configuration before adding duplicate jobs. | Record client and server audit results separately. |
+| 26. Add canvas error boundary | Low | Defer local isolation | client/src/main.jsx already wraps the app in ErrorBoundary. A local fallback could preserve navigation. | Confirmed root wrapper. Test a controlled canvas render failure. |
+| 27. Expand regression coverage | Low | Accept targeted gaps | Prioritize mixed dependencies, concurrent requests, fingerprint stability and maximum graph size. | Check existing assertions before adding cases. Test concurrency at the API layer. |
+
+**Deployment checklist.** Confirm production mode, signing secret configuration, database TLS, exact frontend origin, secure cookies, CSP, readiness, graceful shutdown and deployed indexes. Review log collection and rate limits against actual traffic. Measure connection demand before setting a pool size of 20. Check existing Project and Simulation indexes before adding startup initialization. These are deployment checks, not verified production settings.
+
+### Changes Implemented
+
+This activity added review documentation only. No application source edits are attributed to Code0. The existing Studio warning, simulation guards, baseline result handling and root error boundary predate this review.
+
+### Independent Verification
+
+| Evidence | Result | Scope |
+|---|---|---|
+| Frontend rerun | 40 of 40 tests passed in three files. Lint and production build passed with a bundle-size warning. | Reviewed frontend copy only. |
+| Earlier server run | 109 passed and one failed. All 31 project API tests passed. Logout returned 403 instead of 200. Two empty suites failed collection. | Historical evidence. A clean current server run is outstanding. |
+| Earlier scenario report | 14 of 14 passed on the eight-component graph. Recovery restored all eight components. | Functional scenarios only. |
+| Performance benchmark | No measured p95 supplied. | Target below 100 ms for 1,000 in-memory runs with 100 nodes and 500 edges. Measure analytics separately. |
+
+Before release, rerun the server suite against an isolated test database. Include a valid Origin on authenticated logout and retain negative origin tests. Verify session clearance. Run both dependency audits and the benchmark. On staging, register, sign in, create and save a graph, run a simulation, save a scenario, edit the graph, replay the original snapshot and delete the test project. Record results before marking these checks complete.
+
+### Outcome
+
+The review confirmed existing frontend safeguards and identified follow-up work in snapshot validation, API testing and deployment verification. The available evidence does not establish production readiness. Code0’s reported 87 passing tests and estimated analytics latency were excluded from the measured results.
+
+### Developer Reflection
+
+The most useful suggestions were the malformed snapshot test and the request to measure full analytics performance. The database outage scenarios showed why enforcing one target per redundancy group would break a working feature. Checking the frontend also prevented duplicate unload and recovery logic. I would prioritize repeatable tests and deployment evidence before introducing caching, additional indexes or a new session lifecycle.

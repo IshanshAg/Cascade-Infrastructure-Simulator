@@ -46,7 +46,7 @@ function SimulationNode({ data }) {
                         backgroundColor: `${status.color}15`
                     }}
                 >
-                    <Icon size={20} />
+                    <Icon aria-hidden="true" size={20} />
                 </div>
 
                 <div className="min-w-0">

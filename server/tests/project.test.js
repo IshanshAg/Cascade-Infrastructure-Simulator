@@ -8,16 +8,31 @@ import {
 } from "vitest";
 
 import request from "supertest";
+
 import mongoose from "mongoose";
-import { MongoMemoryServer } from "mongodb-memory-server";
+
+import {
+    MongoMemoryReplSet
+} from "mongodb-memory-server";
 
 import app from "../src/app.js";
+
 import User from "../src/models/User.js";
+
 import Project from "../src/models/Project.js";
+
 import Simulation from "../src/models/Simulation.js";
+
+
+// ============================================
+// GLOBAL TEST VARIABLES
+// ============================================
 
 let mongoServer;
 let agent;
+
+const CLIENT_ORIGIN =
+    process.env.CLIENT_URL || "http://localhost:5173";
 
 
 // ============================================
@@ -29,27 +44,32 @@ const projectData = {
     description: "Project integration test"
 };
 
+
 const testGraph = {
+
     nodes: [
         {
             id: "db-1",
             type: "database",
+
             data: {
                 label: "Database",
                 description: ""
             },
+
             position: {
                 x: 100,
                 y: 100
             }
         }
     ],
+
     edges: []
 };
 
 
 // ============================================
-// HELPER FUNCTIONS
+// HELPER — CREATE PROJECT
 // ============================================
 
 const createProject = async () => {
@@ -64,9 +84,15 @@ const createProject = async () => {
 };
 
 
+// ============================================
+// HELPER — REGISTER ANOTHER USER
+// ============================================
+
 const registerOtherUser = async () => {
 
-    const otherAgent = request.agent(app);
+    const otherAgent = request
+        .agent(app)
+        .set("Origin", CLIENT_ORIGIN);
 
     const registration = await otherAgent
         .post("/api/v1/auth/register")
@@ -91,7 +117,14 @@ beforeAll(async () => {
     process.env.JWT_SECRET =
         "cascade-project-testing-secret-not-production";
 
-    mongoServer = await MongoMemoryServer.create();
+    mongoServer = await MongoMemoryReplSet.create({
+
+        replSet: {
+            count: 1,
+            storageEngine: "wiredTiger"
+        }
+
+    });
 
     await mongoose.connect(mongoServer.getUri());
 
@@ -107,10 +140,14 @@ beforeAll(async () => {
 beforeEach(async () => {
 
     await Simulation.deleteMany({});
+
     await Project.deleteMany({});
+
     await User.deleteMany({});
 
-    agent = request.agent(app);
+    agent = request
+        .agent(app)
+        .set("Origin", CLIENT_ORIGIN);
 
     const response = await agent
         .post("/api/v1/auth/register")
@@ -161,11 +198,14 @@ describe("Project API", () => {
 
         const project = await createProject();
 
-        expect(project.name).toBe(projectData.name);
+        expect(project.name)
+            .toBe(projectData.name);
 
-        expect(project.nodes).toEqual([]);
+        expect(project.nodes)
+            .toEqual([]);
 
-        expect(project.edges).toEqual([]);
+        expect(project.edges)
+            .toEqual([]);
     });
 
 
@@ -330,7 +370,7 @@ describe("Project API", () => {
     });
 
 
-    // Test 11 — Reject Invalid Graph
+    // Test 11 — Reject Invalid Infrastructure Graph
 
     it("rejects an invalid graph", async () => {
 
@@ -339,12 +379,15 @@ describe("Project API", () => {
         const response = await agent
             .put(`/api/v1/projects/${project._id}/graph`)
             .send({
+
                 nodes: [],
+
                 edges: [
                     {
                         id: "edge-1",
                         source: "missing-A",
                         target: "missing-B",
+
                         data: {
                             dependencyType: "mandatory"
                         }
@@ -363,13 +406,18 @@ describe("Project API", () => {
         const project = await createProject();
 
         await Simulation.create({
+
             projectId: project._id,
+
             name: "Test Scenario",
+
             graphSnapshot: {
                 nodes: [],
                 edges: []
             },
+
             failedNodeIds: ["test-node"],
+
             result: {
                 blastRadius: 100
             }
@@ -403,7 +451,9 @@ describe("Simulation API", () => {
     let url;
 
 
-    // Create a fresh project before every test
+    // ============================================
+    // INITIALIZE PROJECT BEFORE EACH TEST
+    // ============================================
 
     beforeEach(async () => {
 
@@ -509,6 +559,7 @@ describe("Simulation API", () => {
 
         await request(app)
             .post(`${url}/simulate`)
+            .set("Origin", CLIENT_ORIGIN)
             .send({
                 failedNodeIds: []
             })
@@ -556,12 +607,43 @@ describe("Simulation API", () => {
 
 
 // ============================================
-// PHASE 8 — ANALYTICS AND SIMULATION HISTORY
+// PHASE 8 AND 9 — ANALYTICS AND HISTORY TESTS
 // ============================================
 
 describe("Analytics and simulation history", () => {
 
     let projectId;
+
+
+    // ============================================
+    // HELPER — EXECUTE SIMULATION AND GET FINGERPRINT
+    // ============================================
+
+    async function simulate(failedNodeIds = []) {
+
+        const response = await agent
+            .post(
+                `/api/v1/projects/${projectId}/simulate`
+            )
+            .send({
+                failedNodeIds
+            })
+            .expect(200);
+
+        const result = response.body.data;
+
+        // Verify SHA-256 graph fingerprint
+
+        expect(result.graphFingerprint)
+            .toMatch(/^[a-f0-9]{64}$/);
+
+        // Verify applied component failures
+
+        expect(result.failedNodeIds)
+            .toEqual(failedNodeIds);
+
+        return result;
+    }
 
 
     // ============================================
@@ -587,13 +669,21 @@ describe("Analytics and simulation history", () => {
 
     async function saveBaseline(name) {
 
+        const result = await simulate();
+
         const response = await agent
             .post(
                 `/api/v1/projects/${projectId}/simulations`
             )
             .send({
+
                 name,
+
+                graphFingerprint:
+                    result.graphFingerprint,
+
                 failedNodeIds: []
+
             })
             .expect(201);
 
@@ -642,12 +732,19 @@ describe("Analytics and simulation history", () => {
 
     it("saves a baseline scenario", async () => {
 
+        const result = await simulate();
+
         const response = await agent
             .post(
                 `/api/v1/projects/${projectId}/simulations`
             )
             .send({
+
                 name: "Baseline",
+
+                graphFingerprint:
+                    result.graphFingerprint,
+
                 failedNodeIds: []
             });
 
@@ -662,16 +759,23 @@ describe("Analytics and simulation history", () => {
     });
 
 
-    // Test 25 — Unknown Component IDs
+    // Test 25 — Unknown Failed Component IDs
 
     it("rejects unknown failed component IDs", async () => {
+
+        const result = await simulate();
 
         const response = await agent
             .post(
                 `/api/v1/projects/${projectId}/simulations`
             )
             .send({
+
                 name: "Invalid scenario",
+
+                graphFingerprint:
+                    result.graphFingerprint,
+
                 failedNodeIds: ["missing-node"]
             });
 
@@ -683,13 +787,21 @@ describe("Analytics and simulation history", () => {
 
     it("rejects fabricated client results", async () => {
 
+        const result = await simulate();
+
         const response = await agent
             .post(
                 `/api/v1/projects/${projectId}/simulations`
             )
             .send({
+
                 name: "Invalid scenario",
+
+                graphFingerprint:
+                    result.graphFingerprint,
+
                 failedNodeIds: [],
+
                 result: {
                     blastRadius: 0
                 }
@@ -724,12 +836,19 @@ describe("Analytics and simulation history", () => {
 
     it("retrieves and deletes a saved scenario", async () => {
 
+        const result = await simulate();
+
         const created = await agent
             .post(
                 `/api/v1/projects/${projectId}/simulations`
             )
             .send({
+
                 name: "History test",
+
+                graphFingerprint:
+                    result.graphFingerprint,
+
                 failedNodeIds: []
             });
 
@@ -741,18 +860,21 @@ describe("Analytics and simulation history", () => {
             `/api/v1/projects/${projectId}` +
             `/simulations/${simulationId}`;
 
-        const retrieved = await agent.get(url);
+        const retrieved = await agent
+            .get(url);
 
         expect(retrieved.status).toBe(200);
 
         expect(retrieved.body.data.graphSnapshot)
             .toBeDefined();
 
-        const deleted = await agent.delete(url);
+        const deleted = await agent
+            .delete(url);
 
         expect(deleted.status).toBe(200);
 
-        const missing = await agent.get(url);
+        const missing = await agent
+            .get(url);
 
         expect(missing.status).toBe(404);
     });
@@ -766,7 +888,8 @@ describe("Analytics and simulation history", () => {
 
         const url = `/api/v1/projects/${projectId}`;
 
-        // Save the original scenario
+
+        // Save the original simulation scenario
 
         const saved = await saveBaseline(
             "Snapshot test"
@@ -776,13 +899,17 @@ describe("Analytics and simulation history", () => {
             .toMatchObject(testGraph);
 
 
-        // Add a temporary disconnected backend
+        // Create a modified infrastructure graph
 
         const updatedGraph = {
+
             nodes: [
+
                 ...testGraph.nodes,
+
                 {
                     id: "backend-1",
+
                     type: "backend",
 
                     data: {
@@ -801,7 +928,7 @@ describe("Analytics and simulation history", () => {
         };
 
 
-        // Save the updated infrastructure
+        // Save updated infrastructure
 
         await agent
             .put(`${url}/graph`)
@@ -809,7 +936,7 @@ describe("Analytics and simulation history", () => {
             .expect(200);
 
 
-        // Verify the current project contains two nodes
+        // Verify current project contains two nodes
 
         const current = await agent
             .get(url)
@@ -825,25 +952,26 @@ describe("Analytics and simulation history", () => {
         ]);
 
 
-        // Retrieve the original saved scenario
+        // Retrieve original historical simulation
 
         const replay = await agent
             .get(`${url}/simulations/${saved._id}`)
             .expect(200);
 
 
-        // Verify historical graph remains unchanged
+        // Verify original graph snapshot is preserved
 
         expect(
             replay.body.data.graphSnapshot
         ).toEqual(saved.graphSnapshot);
 
 
-        // Verify historical metrics remain unchanged
+        // Verify original simulation metrics are preserved
 
         expect(
             replay.body.data.result.metrics
         ).toEqual(saved.result.metrics);
+
     });
 
 
@@ -851,7 +979,10 @@ describe("Analytics and simulation history", () => {
     // HELPER — VERIFY ALL SIX PROTECTED ENDPOINTS
     // ============================================
 
-    async function checkRestrictedEndpoints(client, status) {
+    async function checkRestrictedEndpoints(
+        client,
+        status
+    ) {
 
         const url = `/api/v1/projects/${projectId}`;
 
@@ -863,6 +994,8 @@ describe("Analytics and simulation history", () => {
 
         const detail = `${history}/${saved._id}`;
 
+        const result = await simulate();
+
 
         // Endpoint 1 — Project Analytics
 
@@ -871,19 +1004,24 @@ describe("Analytics and simulation history", () => {
             .expect(status);
 
 
-        // Endpoint 2 — Critical Components
+        // Endpoint 2 — Critical Component Rankings
 
         await client
             .get(`${url}/critical-nodes`)
             .expect(status);
 
 
-        // Endpoint 3 — Save Scenario
+        // Endpoint 3 — Save Simulation Scenario
 
         await client
             .post(history)
             .send({
+
                 name: "Unauthorized scenario",
+
+                graphFingerprint:
+                    result.graphFingerprint,
+
                 failedNodeIds: []
             })
             .expect(status);
@@ -896,21 +1034,21 @@ describe("Analytics and simulation history", () => {
             .expect(status);
 
 
-        // Endpoint 5 — Retrieve Scenario
+        // Endpoint 5 — Retrieve Saved Scenario
 
         await client
             .get(detail)
             .expect(status);
 
 
-        // Endpoint 6 — Delete Scenario
+        // Endpoint 6 — Delete Saved Scenario
 
         await client
             .delete(detail)
             .expect(status);
 
 
-        // Verify the owner's scenario still exists
+        // Verify owner's original scenario still exists
 
         await agent
             .get(detail)
@@ -933,8 +1071,12 @@ describe("Analytics and simulation history", () => {
 
     it("requires authentication on all six analytics and history endpoints", async () => {
 
+        const unauthenticatedAgent = request
+            .agent(app)
+            .set("Origin", CLIENT_ORIGIN);
+
         await checkRestrictedEndpoints(
-            request(app),
+            unauthenticatedAgent,
             401
         );
 
@@ -953,6 +1095,178 @@ describe("Analytics and simulation history", () => {
             otherAgent,
             404
         );
+
+    });
+
+
+    // ============================================
+    // PHASE 9 — GRAPH FINGERPRINT VALIDATION
+    // ============================================
+
+
+    // Test 32 — Missing Graph Fingerprint
+
+    it("rejects a missing graph fingerprint", async () => {
+
+        await agent
+            .post(
+                `/api/v1/projects/${projectId}/simulations`
+            )
+            .send({
+
+                name: "Missing fingerprint",
+
+                failedNodeIds: []
+
+            })
+            .expect(400);
+
+    });
+
+
+    // Test 33 — Malformed Graph Fingerprints
+
+    it("rejects malformed fingerprints", async () => {
+
+        const invalidFingerprints = [
+
+            // Incorrect length
+            "a".repeat(63),
+
+            // Uppercase hexadecimal characters
+            "A".repeat(64),
+
+            // Invalid hexadecimal characters
+            "g".repeat(64)
+
+        ];
+
+        for (const invalid of invalidFingerprints) {
+
+            await agent
+                .post(
+                    `/api/v1/projects/${projectId}/simulations`
+                )
+                .send({
+
+                    name: "Malformed",
+
+                    failedNodeIds: [],
+
+                    graphFingerprint: invalid
+
+                })
+                .expect(400);
+        }
+
+    });
+
+
+    // ============================================
+    // TEST 34 — STALE SIMULATION PROTECTION
+    // ============================================
+
+    it("rejects a stale save after a cosmetic edit and accepts a fresh run", async () => {
+
+        const url = `/api/v1/projects/${projectId}`;
+
+
+        // Execute original simulation
+
+        const { graphFingerprint } = await simulate();
+
+
+        // Create a copy of the original graph
+
+        const changed = structuredClone(testGraph);
+
+
+        // Modify only the position of a component
+
+        changed.nodes[0].position.x += 10;
+
+
+        // Save the modified infrastructure
+
+        await agent
+            .put(`${url}/graph`)
+            .send(changed)
+            .expect(200);
+
+
+        // Attempt to save the outdated simulation
+
+        const stale = await agent
+            .post(`${url}/simulations`)
+            .send({
+
+                name: "Stale",
+
+                failedNodeIds: [],
+
+                graphFingerprint
+
+            })
+            .expect(409);
+
+
+        // Verify stale simulation error
+
+        expect(stale.body.error.code)
+            .toBe("STALE_SIMULATION");
+
+
+        // Verify rejected simulation was not stored
+
+        expect(
+            await Simulation.countDocuments({
+                projectId
+            })
+        ).toBe(0);
+
+
+        // Execute a fresh simulation
+
+        const fresh = await simulate(["db-1"]);
+
+
+        // Verify fingerprint has changed
+
+        expect(fresh.graphFingerprint)
+            .not.toBe(graphFingerprint);
+
+
+        // Save the updated simulation
+
+        const saved = await agent
+            .post(`${url}/simulations`)
+            .send({
+
+                name: "Fresh run",
+
+                failedNodeIds: fresh.failedNodeIds,
+
+                graphFingerprint:
+                    fresh.graphFingerprint
+
+            })
+            .expect(201);
+
+
+        // Verify updated graph snapshot
+
+        expect(
+            saved.body.data.graphSnapshot.nodes[0].position.x
+        ).toBe(
+            changed.nodes[0].position.x
+        );
+
+
+        // Verify failed component IDs
+
+        expect(
+            saved.body.data.failedNodeIds
+        ).toEqual(["db-1"]);
 
     });
 

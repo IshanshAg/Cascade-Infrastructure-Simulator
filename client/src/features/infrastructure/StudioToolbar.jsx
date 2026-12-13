@@ -37,12 +37,12 @@ export default function StudioToolbar({
                     aria-label="Back to projects"
                     className="studio-icon-button"
                 >
-                    <ArrowLeft size={19} />
+                    <ArrowLeft aria-hidden="true" size={19} />
                 </button>
 
                 <div className="h-6 w-px bg-slate-700" />
 
-                <Workflow
+                <Workflow aria-hidden="true"
                     size={21}
                     className="text-blue-400 shrink-0"
                 />
@@ -53,7 +53,7 @@ export default function StudioToolbar({
                         {project?.name}
                     </h1>
 
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                         Infrastructure Studio
                     </p>
 
@@ -72,7 +72,7 @@ export default function StudioToolbar({
                     className={`text-xs ${
                         dirty
                             ? "text-amber-400"
-                            : "text-slate-500"
+                            : "text-slate-400"
                     }`}
                 >
                     {saving
@@ -88,12 +88,12 @@ export default function StudioToolbar({
                     onClick={() =>
                         fitView({
                             padding: 0.2,
-                            duration: 250
+                            duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250
                         })
                     }
                     className="studio-secondary-button"
                 >
-                    <Maximize size={15} />
+                    <Maximize aria-hidden="true" size={15} />
                     Fit view
                 </button>
 
@@ -104,7 +104,7 @@ export default function StudioToolbar({
                     disabled={saving}
                     className="studio-secondary-button"
                 >
-                    <FlaskConical size={15} />
+                    <FlaskConical aria-hidden="true" size={15} />
                     Simulate
                 </button>
 
@@ -115,7 +115,7 @@ export default function StudioToolbar({
                     disabled={!dirty || saving}
                     className="studio-primary-button"
                 >
-                    <Save size={15} />
+                    <Save aria-hidden="true" size={15} />
 
                     {saving ? "Saving..." : "Save graph"}
 

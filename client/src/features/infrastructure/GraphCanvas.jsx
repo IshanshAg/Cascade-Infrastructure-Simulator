@@ -100,7 +100,7 @@ export default function GraphCanvas() {
         <div className="studio-canvas">
 
             <ReactFlow
-                nodes={nodes}
+                nodes={nodes.map(node => ({ ...node, ariaLabel: node.data.label }))}
                 edges={edges}
                 nodeTypes={nodeTypes}
 
@@ -169,7 +169,7 @@ export default function GraphCanvas() {
                         Start building your infrastructure
                     </h3>
 
-                    <p className="text-xs text-slate-500 mt-2">
+                    <p className="text-xs text-slate-400 mt-2">
                         Add a component from the left panel.
                     </p>
 

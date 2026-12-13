@@ -34,7 +34,7 @@ export default function ProjectCard({
 
                     <div className="p-2.5 rounded-md
                                     bg-slate-800 text-blue-400">
-                        <Workflow size={21} />
+                        <Workflow aria-hidden="true" size={21} />
                     </div>
 
                     <div className="flex items-center gap-1">
@@ -42,21 +42,21 @@ export default function ProjectCard({
                         <button
                             onClick={() => onEdit(project)}
                             title="Edit project"
-                            aria-label={`Edit ${project.name}`}
+                            aria-haspopup="dialog" aria-label={`Edit ${project.name}`}
                             className="p-2 text-slate-400
                                        hover:text-white"
                         >
-                            <Pencil size={15} />
+                            <Pencil aria-hidden="true" size={15} />
                         </button>
 
                         <button
                             onClick={() => onDelete(project)}
                             title="Delete project"
-                            aria-label={`Delete ${project.name}`}
+                            aria-haspopup="dialog" aria-label={`Delete ${project.name}`}
                             className="p-2 text-slate-400
                                        hover:text-red-400"
                         >
-                            <Trash2 size={15} />
+                            <Trash2 aria-hidden="true" size={15} />
                         </button>
 
                     </div>
@@ -76,12 +76,12 @@ export default function ProjectCard({
                                 mt-5 text-xs text-slate-400">
 
                     <span className="flex items-center gap-2">
-                        <Network size={14} />
+                        <Network aria-hidden="true" size={14} />
                         {project.nodeCount} components
                     </span>
 
                     <span className="flex items-center gap-2">
-                        <GitBranch size={14} />
+                        <GitBranch aria-hidden="true" size={14} />
                         {project.edgeCount} dependencies
                     </span>
 
@@ -93,18 +93,18 @@ export default function ProjectCard({
                             px-5 py-3 flex items-center
                             justify-between gap-2">
 
-                <span className="text-xs text-slate-500">
+                <span className="text-xs text-slate-400">
                     Updated {updatedAt}
                 </span>
 
                 <button
-                    onClick={() => onOpen(project)}
+                    aria-label={`Open ${project.name}`} onClick={() => onOpen(project)}
                     className="flex items-center gap-1
                                text-sm text-blue-400
                                hover:text-blue-300"
                 >
                     Open
-                    <ArrowUpRight size={15} />
+                    <ArrowUpRight aria-hidden="true" size={15} />
                 </button>
 
             </div>

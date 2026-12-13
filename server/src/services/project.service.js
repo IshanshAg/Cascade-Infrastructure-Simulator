@@ -1,6 +1,7 @@
 import Project from "../models/Project.js";
 import Simulation from "../models/Simulation.js";
 import AppError from "../utils/AppError.js";
+import mongoose from "mongoose";
 
 const projectNotFound = () => {
     return new AppError(
@@ -78,7 +79,7 @@ export const updateProject = async (
             $set: data
         },
         {
-            new: true,
+            returnDocument: "after",
             runValidators: true
         }
     );
@@ -107,7 +108,7 @@ export const saveGraph = async (
             }
         },
         {
-            new: true,
+            returnDocument: "after",
             runValidators: true
         }
     );
@@ -119,22 +120,47 @@ export const saveGraph = async (
     return project;
 };
 
-export const deleteProject = async (
-    ownerId,
-    projectId
-) => {
-    const project = await getProject(ownerId, projectId);
+export const deleteProject = async (ownerId, projectId) => {
+    const session = await mongoose.startSession();
 
-    await Simulation.deleteMany({
-        projectId: project._id
-    });
+    try {
+        await session.withTransaction(async () => {
+            const project = await Project.findOne({
+                _id: projectId,
+                ownerId
+            }).session(session);
 
-    const result = await Project.deleteOne({
-        _id: projectId,
-        ownerId
-    });
+            if (!project) {
+                throw new AppError(
+                    "Project not found.",
+                    404,
+                    "PROJECT_NOT_FOUND"
+                );
+            }
 
-    if (result.deletedCount === 0) {
-        throw projectNotFound();
+            await Simulation.deleteMany(
+                { projectId },
+                { session }
+            );
+
+            const result = await Project.deleteOne(
+                {
+                    _id: projectId,
+                    ownerId
+                },
+                { session }
+            );
+
+            if (result.deletedCount !== 1) {
+                throw new AppError(
+                    "Project not found.",
+                    404,
+                    "PROJECT_NOT_FOUND"
+                );
+            }
+        });
+
+    } finally {
+        await session.endSession();
     }
-};
+}

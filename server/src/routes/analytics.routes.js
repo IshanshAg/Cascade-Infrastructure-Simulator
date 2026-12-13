@@ -9,12 +9,25 @@ import {
     criticalNodes
 } from "../controllers/analytics.controller.js";
 
+import {
+    simulationLimiter
+} from "../middleware/security.middleware.js";
+
 const router = Router();
 
 router.use(requireAuth);
 
-router.get("/:id/analytics", analytics);
+// ============================================
+// PROJECT ANALYTICS
+// ============================================
 
-router.get("/:id/critical-nodes", criticalNodes);
+router.get("/:id/analytics", simulationLimiter,analytics);
+
+
+// ============================================
+// CRITICAL COMPONENT RANKINGS
+// ============================================
+
+router.get("/:id/critical-nodes",simulationLimiter,criticalNodes);
 
 export default router;

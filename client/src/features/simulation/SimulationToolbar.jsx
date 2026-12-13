@@ -60,14 +60,14 @@ export default function SimulationToolbar({
                     aria-label="Back to infrastructure editor"
                     className="studio-icon-button"
                 >
-                    <ArrowLeft size={19} />
+                    <ArrowLeft aria-hidden="true" size={19} />
                 </button>
 
                 <div className="h-6 w-px bg-slate-700" />
 
                 {/* Simulation Icon */}
 
-                <FlaskConical
+                <FlaskConical aria-hidden="true"
                     size={21}
                     className="text-blue-400 shrink-0"
                 />
@@ -80,7 +80,7 @@ export default function SimulationToolbar({
                         {project?.name}
                     </h1>
 
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                         Simulation Lab
                     </p>
 
@@ -99,12 +99,12 @@ export default function SimulationToolbar({
                     onClick={() =>
                         fitView({
                             padding: 0.2,
-                            duration: 250
+                            duration: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 250
                         })
                     }
                     className="studio-secondary-button"
                 >
-                    <Maximize size={15} />
+                    <Maximize aria-hidden="true" size={15} />
                     Fit view
                 </button>
 
@@ -115,7 +115,7 @@ export default function SimulationToolbar({
                     onClick={onAnalytics}
                     className="studio-secondary-button"
                 >
-                    <BarChart3 size={15} />
+                    <BarChart3 aria-hidden="true" size={15} />
                     Analytics
                 </button>
 
@@ -126,7 +126,7 @@ export default function SimulationToolbar({
                     onClick={onHistory}
                     className="studio-secondary-button"
                 >
-                    <History size={15} />
+                    <History aria-hidden="true" size={15} />
                     History
                 </button>
 
@@ -134,11 +134,12 @@ export default function SimulationToolbar({
                 {/* Save Scenario Button */}
 
                 <button
-                    onClick={onSave}
+                    aria-haspopup="dialog" onClick={onSave}
+                    title={canSave ? "Save applied result" : "Run the current selection before saving"}
                     disabled={!canSave}
                     className="studio-secondary-button"
                 >
-                    <Save size={15} />
+                    <Save aria-hidden="true" size={15} />
                     Save scenario
                 </button>
 
@@ -150,7 +151,7 @@ export default function SimulationToolbar({
                     onClick={() => executeSimulation()}
                     className="studio-primary-button"
                 >
-                    <Play size={15} />
+                    <Play aria-hidden="true" size={15} />
 
                     {running
                         ? "Simulating..."

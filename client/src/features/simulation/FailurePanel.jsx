@@ -68,22 +68,22 @@ export default function FailurePanel() {
             <div className="p-4 border-b border-slate-800">
 
                 <div className="flex items-center gap-2">
-                    <AlertTriangle size={16} />
+                    <AlertTriangle aria-hidden="true" size={16} />
                     <h2 className="text-sm font-semibold">
                         Failure selection
                     </h2>
                 </div>
 
-                <p className="text-xs text-slate-500 mt-2">
+                <p className="text-xs text-slate-400 mt-2">
                     Select components to simulate their failure.
                 </p>
 
                 <div className="relative mt-4">
 
-                    <Search
+                    <Search aria-hidden="true"
                         size={14}
                         className="absolute left-2.5 top-2.5
-                                   text-slate-500"
+                                   text-slate-400"
                     />
 
                     <input
@@ -162,7 +162,7 @@ export default function FailurePanel() {
                 })}
 
                 {nodes.length === 0 && (
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-slate-400">
                         No matching components.
                     </p>
                 )}
@@ -222,7 +222,7 @@ export default function FailurePanel() {
                     onClick={recoverAll}
                     className="studio-secondary-button w-full mt-3"
                 >
-                    <RotateCcw size={14} />
+                    <RotateCcw aria-hidden="true" size={14} />
                     Recover all
                 </button>
 

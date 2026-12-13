@@ -123,8 +123,19 @@ function SimulationWorkspace() {
         result?.failedNodeIds || []
     );
 
+
+    // ============================================
+    // VALIDATE SCENARIO SAVE ELIGIBILITY
+    // ============================================
+
     const canSave =
-        Boolean(result) && !pending && !running;
+        Boolean(result) &&
+        Array.isArray(result.failedNodeIds) &&
+        /^[a-f0-9]{64}$/.test(
+            result.graphFingerprint ?? ""
+        ) &&
+        !pending &&
+        !running;
 
 
     // ============================================
@@ -134,12 +145,14 @@ function SimulationWorkspace() {
     if (loading) {
 
         return (
-            <div
+
+            <div role="status"
                 className="min-h-screen flex items-center
                            justify-center text-sm text-slate-400"
             >
                 Loading simulation workspace...
             </div>
+
         );
     }
 
@@ -151,12 +164,13 @@ function SimulationWorkspace() {
     if (!project || project._id !== id) {
 
         return (
+
             <div
                 className="min-h-screen flex flex-col
                            items-center justify-center gap-4"
             >
 
-                <p className="text-sm text-red-400">
+                <p role="alert" className="text-sm text-red-400">
                     {error || "Project unavailable."}
                 </p>
 
@@ -184,6 +198,7 @@ function SimulationWorkspace() {
     // ============================================
 
     return (
+
         <div className="studio-layout">
 
             {/* Simulation Toolbar */}
@@ -203,9 +218,11 @@ function SimulationWorkspace() {
                 }
 
                 onSave={() => {
+
                     if (canSave) {
                         setSaveDialogOpen(true);
                     }
+
                 }}
 
                 canSave={canSave}
@@ -225,13 +242,17 @@ function SimulationWorkspace() {
                     {notice}
 
                     <button
-                        onClick={() => setNotice("")}
+                        onClick={() => {
+                            setNotice("");
+                            document.querySelector(".studio-toolbar [aria-haspopup]")?.focus();
+                        }}
                         className="ml-4 text-slate-400"
                     >
                         Dismiss
                     </button>
 
                 </div>
+
             )}
 
 
@@ -245,19 +266,21 @@ function SimulationWorkspace() {
 
                     failedNodeIds={result.failedNodeIds}
 
+                    graphFingerprint={result.graphFingerprint}
+
                     onClose={() =>
                         setSaveDialogOpen(false)
                     }
 
                     onSaved={scenario => {
 
-                        setSaveDialogOpen(false);
-
                         setNotice(
                             `Scenario "${scenario.name}" saved successfully.`
                         );
+
                     }}
                 />
+
             )}
 
 
@@ -278,10 +301,11 @@ function SimulationWorkspace() {
                         onClick={clearError}
                         aria-label="Dismiss error"
                     >
-                        <X size={15} />
+                        <X aria-hidden="true" size={15} />
                     </button>
 
                 </div>
+
             )}
 
 
@@ -337,6 +361,7 @@ function SimulationWorkspace() {
                                 </span>
 
                             </div>
+
                         )
                     )}
 
@@ -368,11 +393,15 @@ function SimulationWorkspace() {
 
 export default function Simulation() {
 
+    const { id } = useParams();
+
     return (
+
         <ReactFlowProvider>
 
-            <SimulationWorkspace />
+            <SimulationWorkspace key={id} />
 
         </ReactFlowProvider>
+
     );
 }

@@ -38,7 +38,12 @@ const useAuthStore = create(set => ({
         await authService.logout();
 
         set({ user: null });
-    }
+    },
+
+    clearSession: () => set({
+        user: null,
+        initializing: false
+    }),
 }));
 
 export default useAuthStore;

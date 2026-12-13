@@ -1,0 +1,128 @@
+/* ============================================
+   KEYBOARD FOCUS INDICATORS
+============================================ */
+
+:focus-visible {
+    outline: 3px solid #facc15 !important;
+    outline-offset: 3px !important;
+    box-shadow: 0 0 0 3px #0f172a !important;
+}
+
+
+/* ============================================
+   DISABLED BUTTONS
+============================================ */
+
+button:disabled,
+button[aria-disabled="true"] {
+    cursor: not-allowed;
+    background: #334155;
+    color: #cbd5e1;
+    border: 1px dashed #94a3b8;
+    opacity: 1;
+}
+
+
+/* ============================================
+   ACCESSIBLE DIALOGS
+============================================ */
+
+.cascade-modal {
+    margin: auto;
+    width: min(28rem, calc(100% - 2rem));
+    max-height: 90dvh;
+    overflow: auto;
+    padding: 1.5rem;
+
+    border: 1px solid #64748b;
+    border-radius: 0.75rem;
+
+    background: #161b22;
+    color: #f1f5f9;
+}
+
+.cascade-modal::backdrop {
+    background: rgb(0 0 0 / 72%);
+}
+
+.cascade-modal input,
+.cascade-modal textarea {
+    background: #0f172a;
+    color: #f1f5f9;
+    border: 1px solid #94a3b8;
+}
+
+.cascade-modal ::placeholder {
+    color: #94a3b8;
+    opacity: 1;
+}
+
+
+/* ============================================
+   REDUCED MOTION SUPPORT
+============================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        animation-duration: 0.01ms !important;
+
+        animation-iteration-count: 1 !important;
+
+        transition-duration: 0.01ms !important;
+
+        scroll-behavior: auto !important;
+    }
+}
+
+
+/* ============================================
+   WINDOWS HIGH CONTRAST SUPPORT
+============================================ */
+
+@media (forced-colors: active) {
+
+    :focus-visible {
+        outline-color: Highlight !important;
+    }
+}
+/* Keep controls reachable when zoomed or stacked on small screens. */
+#root button:disabled, .cascade-modal button:disabled {
+    background: #334155;
+    color: #cbd5e1;
+    opacity: 1;
+    border: 1px dashed #94a3b8;
+    cursor: not-allowed;
+}
+#root :is(input:not([type="checkbox"]), select, textarea) {
+    border-color: #8596ad;
+}
+#root :is(input, textarea)::placeholder { color: #a3b3c9; opacity: 1; }
+#root .react-flow__controls-button:focus-visible { outline-offset: -3px !important; }
+#root .react-flow__node:focus-visible { outline: 3px solid #facc15 !important; }
+#root .react-flow__edge:focus-visible path.react-flow__edge-path { stroke: #facc15; stroke-width: 4; }
+#root .studio-toolbar, #root .analytics-header, #root .studio-footer,
+#root .studio-toolbar > div, #root .analytics-header > div { flex-wrap: wrap; }
+#root .studio-toolbar, #root .studio-footer { flex-shrink: 0; }
+#root .studio-layout { overflow: auto; }
+#root .studio-workspace { min-height: 22rem; }
+#root .analytics-card summary { cursor: pointer; color: #bfdbfe; }
+#root .analytics-table button { min-width: 28px; min-height: 28px; }
+#root .studio-palette select { max-width: 100%; }
+#root .analytics-card, #root .cascade-modal { overflow-wrap: anywhere; }
+#root .studio-canvas .react-flow__controls { overflow: visible; }
+@media (max-width: 800px) {
+    #root .studio-layout { min-width: 0; height: auto; overflow: visible; }
+    #root .studio-workspace { display: flex; flex-direction: column; }
+    #root .studio-canvas { height: 65dvh; min-height: 22rem; }
+    #root .studio-palette { max-height: 22rem; }
+    #root .simulation-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    #root .analytics-header, #root .analytics-content { padding: 12px; }
+    #root .analytics-main-grid, #root .analytics-two-columns { grid-template-columns: minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+    #root .react-flow__edge.animated path { animation: none !important; }
+}

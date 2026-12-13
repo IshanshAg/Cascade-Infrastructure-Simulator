@@ -23,12 +23,21 @@ import History from "./pages/History";
 
 
 // ============================================
-// COMPONENTS AND STORE
+// COMPONENT IMPORTS
 // ============================================
+
+import NotFound from "./components/NotFound";
 
 import ProtectedRoute from "./components/ProtectedRoute";
 
+
+// ============================================
+// STORE IMPORTS
+// ============================================
+
 import useAuthStore from "./store/auth.store";
+
+import useProjectStore from "./store/project.store";
 
 
 // ============================================
@@ -59,6 +68,50 @@ function App() {
 
 
     // ============================================
+    // SESSION EXPIRATION EVENT LISTENER
+    // ============================================
+
+    useEffect(() => {
+
+        function handleSessionExpired() {
+
+            // Clear authentication state
+
+            useAuthStore
+                .getState()
+                .clearSession();
+
+
+            // Reset project store
+
+            useProjectStore
+                .getState()
+                .reset();
+        }
+
+
+        // Register session expiration listener
+
+        window.addEventListener(
+            "cascade:session-expired",
+            handleSessionExpired
+        );
+
+
+        // Remove listener when component unmounts
+
+        return () => {
+
+            window.removeEventListener(
+                "cascade:session-expired",
+                handleSessionExpired
+            );
+        };
+
+    }, []);
+
+
+    // ============================================
     // INITIALIZE AUTHENTICATION
     // ============================================
 
@@ -76,7 +129,7 @@ function App() {
     if (initializing) {
 
         return (
-            <div
+            <div role="status"
                 className="min-h-screen flex items-center
                            justify-center text-sm text-slate-400"
             >
@@ -91,6 +144,7 @@ function App() {
     // ============================================
 
     return (
+
         <BrowserRouter>
 
             <Routes>
@@ -164,13 +218,11 @@ function App() {
                 </Route>
 
 
-                {/* Fallback Route */}
+                {/* 404 Not Found Route */}
 
                 <Route
                     path="*"
-                    element={
-                        <Navigate to="/" replace />
-                    }
+                    element={<NotFound />}
                 />
 
             </Routes>

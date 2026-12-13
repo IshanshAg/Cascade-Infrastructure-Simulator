@@ -110,7 +110,7 @@ export default function Dashboard() {
                                 justify-between gap-4">
 
                     <div>
-                        <h1 className="text-2xl font-semibold
+                        <h1 id="projects-heading" tabIndex={-1} className="text-2xl font-semibold
                                        tracking-tight">
                             Projects
                         </h1>
@@ -121,12 +121,12 @@ export default function Dashboard() {
                     </div>
 
                     <button
-                        onClick={() => setShowCreate(true)}
+                        aria-haspopup="dialog" onClick={() => setShowCreate(true)}
                         className="flex items-center gap-2
-                                   bg-blue-600 hover:bg-blue-500
+                                   bg-blue-700 text-white hover:bg-blue-600
                                    px-4 py-2.5 rounded-md text-sm"
                     >
-                        <Plus size={17} />
+                        <Plus aria-hidden="true" size={17} />
                         New project
                     </button>
 
@@ -152,7 +152,7 @@ export default function Dashboard() {
 
                                 <stat.icon
                                     size={18}
-                                    className="text-slate-500"
+                                    className="text-slate-400"
                                 />
 
                             </div>
@@ -171,10 +171,10 @@ export default function Dashboard() {
 
                     <div className="relative w-full sm:w-72">
 
-                        <Search
+                        <Search aria-hidden="true"
                             size={16}
                             className="absolute left-3 top-3
-                                       text-slate-500"
+                                       text-slate-400"
                         />
 
                         <input
@@ -223,7 +223,7 @@ export default function Dashboard() {
 
                     </div>
                 ) : loading ? (
-                    <p className="py-16 text-center text-slate-400
+                    <p role="status" className="py-16 text-center text-slate-400
                                   text-sm">
                         Loading projects...
                     </p>
@@ -233,9 +233,9 @@ export default function Dashboard() {
                                     py-20 text-center flex
                                     flex-col items-center">
 
-                        <FolderOpen
+                        <FolderOpen aria-hidden="true"
                             size={36}
-                            className="text-slate-500 mb-4"
+                            className="text-slate-400 mb-4"
                         />
 
                         <h2 className="font-medium">
@@ -244,7 +244,7 @@ export default function Dashboard() {
                                 : "No projects yet"}
                         </h2>
 
-                        <p className="text-sm text-slate-500 mt-2">
+                        <p className="text-sm text-slate-400 mt-2">
                             {search
                                 ? "Try a different search."
                                 : "Create your first infrastructure model."}
@@ -252,7 +252,7 @@ export default function Dashboard() {
 
                         {!search && (
                             <button
-                                onClick={() => setShowCreate(true)}
+                                aria-haspopup="dialog" onClick={() => setShowCreate(true)}
                                 className="mt-5 text-sm text-blue-400"
                             >
                                 Create a project

@@ -89,6 +89,14 @@ export default function History() {
         };
     }, []);
 
+    useEffect(() => {
+        if (replay) document.getElementById("replay-section")?.focus();
+    }, [replay]);
+
+    useEffect(() => {
+        if (comparison) document.getElementById("comparison-section")?.focus();
+    }, [comparison]);
+
     function toggleSelection(simulationId) {
         setComparison(null);
 
@@ -189,6 +197,7 @@ export default function History() {
 
             if (activeRequest.current.version !== version) return;
 
+            document.querySelector("h1")?.focus();
             setSelected(current =>
                 current.filter(
                     item => item !== simulationId
@@ -240,11 +249,11 @@ export default function History() {
                             navigate(`/projects/${id}/simulation`)
                         }
                     >
-                        <ArrowLeft size={20} />
+                        <ArrowLeft aria-hidden="true" size={20} />
                     </button>
 
                     <div>
-                        <h1 className="text-lg font-semibold">
+                        <h1 tabIndex={-1} className="text-lg font-semibold">
                             Simulation History
                         </h1>
 
@@ -270,6 +279,7 @@ export default function History() {
             </header>
 
             <div className="analytics-content">
+                <span role="status" className="sr-only">{busy && "Processing scenario…"}</span>
 
                 {error && (
                     <p role="alert" className="text-red-400">
@@ -278,7 +288,7 @@ export default function History() {
                 )}
 
                 {loading && (
-                    <p className="text-sm text-slate-400">
+                    <p role="status" className="text-sm text-slate-400">
                         Loading simulation history...
                     </p>
                 )}
@@ -290,18 +300,18 @@ export default function History() {
                             Saved scenarios
                         </h2>
 
-                        <div className="overflow-x-auto mt-4">
+                        <div className="overflow-x-auto mt-4" tabIndex={0} role="region" aria-label="Simulation history">
 
                             <table className="analytics-table">
 
                                 <thead>
                                     <tr>
-                                        <th>Select</th>
-                                        <th>Scenario</th>
-                                        <th>Blast radius</th>
-                                        <th>Availability</th>
-                                        <th>Created</th>
-                                        <th>Actions</th>
+                                        <th scope="col">Select</th>
+                                        <th scope="col">Scenario</th>
+                                        <th scope="col">Blast radius</th>
+                                        <th scope="col">Availability</th>
+                                        <th scope="col">Created</th>
+                                        <th scope="col">Actions</th>
                                     </tr>
                                 </thead>
 
@@ -345,7 +355,7 @@ export default function History() {
                                                     </p>
 
                                                     <p className="text-xs
-                                                                  text-slate-500">
+                                                                  text-slate-400">
                                                         {scenario.description}
                                                     </p>
                                                 </td>
@@ -378,7 +388,7 @@ export default function History() {
                                                                 )
                                                             }
                                                         >
-                                                            <Eye size={16} />
+                                                            <Eye aria-hidden="true" size={16} />
                                                         </button>
 
                                                         <button
@@ -393,7 +403,7 @@ export default function History() {
                                                             }
                                                             className="text-red-400"
                                                         >
-                                                            <Trash2 size={16} />
+                                                            <Trash2 aria-hidden="true" size={16} />
                                                         </button>
 
                                                     </div>
@@ -410,7 +420,7 @@ export default function History() {
                         </div>
 
                         {history.simulations.length === 0 && (
-                            <p className="text-sm text-slate-500 py-8">
+                            <p className="text-sm text-slate-400 py-8">
                                 No saved scenarios yet.
                                 Save a simulation from the Simulation Lab.
                             </p>
@@ -457,14 +467,18 @@ export default function History() {
                 )}
 
                 {comparison && (
+                    <div id="comparison-section" tabIndex={-1} role="region" aria-label="Scenario comparison">
                     <ScenarioComparison
                         first={comparison[0]}
                         second={comparison[1]}
                     />
+                    </div>
                 )}
 
                 {replay && (
-                    <ScenarioReplay scenario={replay} />
+                    <div id="replay-section" tabIndex={-1} role="region" aria-label="Scenario replay">
+                        <ScenarioReplay scenario={replay} />
+                    </div>
                 )}
 
             </div>

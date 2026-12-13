@@ -11,11 +11,15 @@ import {
     removeScenario
 } from "../controllers/history.controller.js";
 
+import {
+    simulationLimiter
+} from "../middleware/security.middleware.js";
+
 const router = Router();
 
 router.use(requireAuth);
 
-router.post("/:id/simulations", createScenario);
+router.post("/:id/simulations", simulationLimiter, createScenario);
 
 router.get("/:id/simulations", getScenarios);
 

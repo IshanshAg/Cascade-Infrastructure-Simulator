@@ -188,7 +188,7 @@ describe("Authentication API", () => {
             .send(testUser);
 
         const logoutResponse = await agent
-            .post("/api/v1/auth/logout");
+            .post("/api/v1/auth/logout").set("Origin", process.env.CLIENT_URL || "http://localhost:5173");
 
         expect(logoutResponse.status).toBe(200);
 

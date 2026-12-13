@@ -1,4 +1,5 @@
-import { useState } from "react";
+import AccessibleDialog from "./AccessibleDialog";
+import { useRef, useState } from "react";
 import { AlertTriangle } from "lucide-react";
 
 export default function DeleteProjectDialog({
@@ -7,6 +8,12 @@ export default function DeleteProjectDialog({
     onConfirm
 }) {
     const [loading, setLoading] = useState(false);
+    const dismissed = useRef(false);
+    function dismiss() {
+        dismissed.current = true;
+        onClose();
+    }
+
     const [error, setError] = useState("");
 
     const handleDelete = async () => {
@@ -16,7 +23,7 @@ export default function DeleteProjectDialog({
         try {
             await onConfirm(project._id);
 
-            onClose();
+            if (!dismissed.current) onClose();
         } catch (error) {
             setError(
                 error.response?.data?.error?.message ||
@@ -28,19 +35,9 @@ export default function DeleteProjectDialog({
     };
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/60
-                        flex items-center justify-center p-4">
+        <AccessibleDialog titleId="delete-dialog-title" onClose={dismiss} busy={loading}>
 
-            <section
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="delete-dialog-title"
-                className="w-full max-w-md rounded-lg
-                           border border-slate-700
-                           bg-[#161b22] p-6"
-            >
-
-                <AlertTriangle
+                <AlertTriangle aria-hidden="true"
                     size={28}
                     className="text-red-400 mb-4"
                 />
@@ -68,21 +65,21 @@ export default function DeleteProjectDialog({
                 <div className="flex justify-end gap-3 mt-6">
 
                     <button
-                        onClick={onClose}
-                        disabled={loading}
-                        autoFocus
+                        onClick={dismiss}
+                        
+                        data-initial-focus
                         className="px-4 py-2 text-sm
                                    border border-slate-700
                                    rounded-md"
                     >
-                        Cancel
+                        {loading ? "Close" : "Cancel"}
                     </button>
 
                     <button
                         onClick={handleDelete}
                         disabled={loading}
                         className="px-4 py-2 text-sm
-                                   bg-red-600 hover:bg-red-500
+                                   bg-red-700 text-white hover:bg-red-600
                                    rounded-md disabled:opacity-50"
                     >
                         {loading ? "Deleting..." : "Delete project"}
@@ -90,8 +87,6 @@ export default function DeleteProjectDialog({
 
                 </div>
 
-            </section>
-
-        </div>
+            </AccessibleDialog>
     );
 }

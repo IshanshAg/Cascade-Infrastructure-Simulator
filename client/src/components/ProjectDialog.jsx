@@ -1,4 +1,5 @@
-import { useState } from "react";
+import AccessibleDialog from "./AccessibleDialog";
+import { useRef, useState } from "react";
 import { X } from "lucide-react";
 
 import FormField from "./FormField";
@@ -14,6 +15,12 @@ export default function ProjectDialog({
     const [description, setDescription] = useState(
         project?.description || ""
     );
+
+    const dismissed = useRef(false);
+    function dismiss() {
+        dismissed.current = true;
+        onClose();
+    }
 
     const [error, setError] = useState("");
     const [loading, setLoading] = useState(false);
@@ -36,7 +43,7 @@ export default function ProjectDialog({
                 description: description.trim()
             });
 
-            onClose();
+            if (!dismissed.current) onClose();
         } catch (error) {
             setError(
                 error.response?.data?.error?.message ||
@@ -48,17 +55,7 @@ export default function ProjectDialog({
     };
 
     return (
-        <div className="fixed inset-0 z-50 bg-black/60
-                        flex items-center justify-center p-4">
-
-            <section
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="project-dialog-title"
-                className="w-full max-w-md rounded-lg
-                           border border-slate-700
-                           bg-[#161b22] p-6"
-            >
+        <AccessibleDialog titleId="project-dialog-title" onClose={dismiss} busy={loading}>
 
                 <div className="flex justify-between
                                 items-center mb-6">
@@ -71,12 +68,12 @@ export default function ProjectDialog({
                     </h2>
 
                     <button
-                        onClick={onClose}
-                        disabled={loading}
+                        onClick={dismiss}
+                        
                         aria-label="Close dialog"
                         className="text-slate-400 hover:text-white"
                     >
-                        <X size={20} />
+                        <X aria-hidden="true" size={20} />
                     </button>
 
                 </div>
@@ -93,7 +90,7 @@ export default function ProjectDialog({
                         value={name}
                         onChange={e => setName(e.target.value)}
                         maxLength={100}
-                        autoFocus
+                        data-initial-focus
                         required
                     />
 
@@ -107,7 +104,7 @@ export default function ProjectDialog({
                         </label>
 
                         <textarea
-                            id="project-description"
+                            id="project-description" name="description"
                             value={description}
                             onChange={e =>
                                 setDescription(e.target.value)
@@ -123,7 +120,7 @@ export default function ProjectDialog({
                                        resize-none"
                         />
 
-                        <p className="text-xs text-slate-500
+                        <p className="text-xs text-slate-400
                                       text-right">
                             {description.length}/500
                         </p>
@@ -140,20 +137,20 @@ export default function ProjectDialog({
 
                         <button
                             type="button"
-                            onClick={onClose}
-                            disabled={loading}
+                            onClick={dismiss}
+                            
                             className="px-4 py-2 text-sm
                                        border border-slate-700
                                        rounded-md"
                         >
-                            Cancel
+                            {loading ? "Close" : "Cancel"}
                         </button>
 
                         <button
                             type="submit"
                             disabled={loading}
                             className="px-4 py-2 text-sm
-                                       bg-blue-600 hover:bg-blue-500
+                                       bg-blue-700 text-white hover:bg-blue-600
                                        rounded-md disabled:opacity-50"
                         >
                             {loading
@@ -167,8 +164,6 @@ export default function ProjectDialog({
 
                 </form>
 
-            </section>
-
-        </div>
+            </AccessibleDialog>
     );
 }

@@ -1,3 +1,4 @@
+import GraphControls from "./GraphControls";
 import { useState } from "react";
 import { Search, GripVertical } from "lucide-react";
 
@@ -32,16 +33,16 @@ export default function ComponentPalette({ onAdd }) {
                     Components
                 </h2>
 
-                <p className="text-xs text-slate-500 mt-1">
+                <p className="text-xs text-slate-400 mt-1">
                     Drag or click to add
                 </p>
 
                 <div className="relative mt-4">
 
-                    <Search
+                    <Search aria-hidden="true"
                         size={14}
                         className="absolute left-2.5 top-2.5
-                                   text-slate-500"
+                                   text-slate-400"
                     />
 
                     <input
@@ -57,6 +58,8 @@ export default function ComponentPalette({ onAdd }) {
 
             </div>
 
+            <GraphControls />
+
             <div className="p-3 space-y-2">
 
                 {components.map(([type, component]) => {
@@ -70,10 +73,10 @@ export default function ComponentPalette({ onAdd }) {
                             onDragStart={event =>
                                 handleDragStart(event, type)
                             }
-                            onClick={() => onAdd(type)}
+                            aria-label={`Add ${component.label}`} onClick={() => onAdd(type)}
                             className="palette-item"
                         >
-                            <Icon
+                            <Icon aria-hidden="true"
                                 size={17}
                                 style={{ color: component.color }}
                             />
@@ -82,16 +85,16 @@ export default function ComponentPalette({ onAdd }) {
                                 {component.label}
                             </span>
 
-                            <GripVertical
+                            <GripVertical aria-hidden="true"
                                 size={14}
-                                className="text-slate-600"
+                                className="text-slate-400"
                             />
                         </button>
                     );
                 })}
 
                 {components.length === 0 && (
-                    <p className="text-xs text-slate-500 p-2">
+                    <p className="text-xs text-slate-400 p-2">
                         No matching components.
                     </p>
                 )}
@@ -99,7 +102,7 @@ export default function ComponentPalette({ onAdd }) {
             </div>
 
             <div className="p-4 border-t border-slate-800
-                            text-xs text-slate-500">
+                            text-xs text-slate-400">
 
                 Connect components to define dependencies.
 

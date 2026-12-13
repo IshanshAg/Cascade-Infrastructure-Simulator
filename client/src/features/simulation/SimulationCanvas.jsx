@@ -70,6 +70,7 @@ export default function SimulationCanvas() {
                 edges={edges}
                 nodeTypes={nodeTypes}
 
+                nodesFocusable={false}
                 nodesDraggable={false}
                 nodesConnectable={false}
                 edgesReconnectable={false}

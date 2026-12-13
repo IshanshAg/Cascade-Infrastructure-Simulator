@@ -221,7 +221,7 @@ function StudioWorkspace() {
     if (loading) {
 
         return (
-            <div
+            <div role="status"
                 className="min-h-screen flex items-center
                            justify-center text-sm text-slate-400"
             >
@@ -243,7 +243,7 @@ function StudioWorkspace() {
                            items-center justify-center gap-4"
             >
 
-                <p className="text-sm text-red-400">
+                <p role="alert" className="text-sm text-red-400">
                     {error || "Project unavailable."}
                 </p>
 
@@ -291,7 +291,7 @@ function StudioWorkspace() {
                         onClick={clearError}
                         aria-label="Dismiss error"
                     >
-                        <X size={15} />
+                        <X aria-hidden="true" size={15} />
                     </button>
 
                 </div>
@@ -327,7 +327,7 @@ function StudioWorkspace() {
 
                     <span className="flex items-center gap-2">
 
-                        <Network size={13} />
+                        <Network aria-hidden="true" size={13} />
 
                         {nodes.length}/100 components
 
@@ -335,7 +335,7 @@ function StudioWorkspace() {
 
                     <span className="flex items-center gap-2">
 
-                        <GitBranch size={13} />
+                        <GitBranch aria-hidden="true" size={13} />
 
                         {edges.length}/500 dependencies
 

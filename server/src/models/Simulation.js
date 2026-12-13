@@ -56,7 +56,8 @@ const simulationSchema = new mongoose.Schema(
 
 simulationSchema.index({
     projectId: 1,
-    createdAt: -1
+    createdAt: -1,
+    _id: -1
 });
 
 const Simulation = mongoose.model(

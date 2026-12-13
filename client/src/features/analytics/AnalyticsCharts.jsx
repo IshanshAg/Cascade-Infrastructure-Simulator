@@ -48,7 +48,7 @@ function DistributionChart({ title, distribution }) {
             {data.length === 0 ? (
                 <div className="h-60 flex items-center
                                 justify-center text-xs
-                                text-slate-500">
+                                text-slate-400">
                     No data available.
                 </div>
             ) : (
@@ -58,7 +58,7 @@ function DistributionChart({ title, distribution }) {
                 >
                     <PieChart>
 
-                        <Pie
+                        <Pie isAnimationActive={false}
                             data={data}
                             dataKey="value"
                             nameKey="name"
@@ -92,6 +92,14 @@ function DistributionChart({ title, distribution }) {
                 </ResponsiveContainer>
             )}
 
+            {data.length > 0 && (
+                <details className="mt-3 text-sm">
+                    <summary>View {title.toLowerCase()} values</summary>
+                    <ul>{data.map(item => (
+                        <li key={item.name}>{item.name}: {item.value}</li>
+                    ))}</ul>
+                </details>
+            )}
         </section>
     );
 }
@@ -108,7 +116,7 @@ export default function AnalyticsCharts({ analytics }) {
                 </h2>
 
                 {ranking.length === 0 ? (
-                    <p className="text-xs text-slate-500 py-8">
+                    <p className="text-xs text-slate-400 py-8">
                         No infrastructure components.
                     </p>
                 ) : (
@@ -161,7 +169,7 @@ export default function AnalyticsCharts({ analytics }) {
                                 ]}
                             />
 
-                            <Bar
+                            <Bar isAnimationActive={false}
                                 dataKey="blastRadius"
                                 radius={[0, 4, 4, 0]}
                                 maxBarSize={18}
@@ -180,6 +188,14 @@ export default function AnalyticsCharts({ analytics }) {
                     </ResponsiveContainer>
                 )}
 
+                {ranking.length > 0 && (
+                    <details className="mt-3 text-sm">
+                        <summary>View blast radius by component</summary>
+                        <ol>{ranking.map(item => (
+                            <li key={item.nodeId}>{item.label}: {item.blastRadius}% ({item.riskLevel})</li>
+                        ))}</ol>
+                    </details>
+                )}
             </section>
 
             <div className="analytics-two-columns">

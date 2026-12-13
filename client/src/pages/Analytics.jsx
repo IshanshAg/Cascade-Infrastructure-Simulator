@@ -106,7 +106,7 @@ export default function Analytics() {
                             navigate(`/projects/${id}/simulation`)
                         }
                     >
-                        <ArrowLeft size={20} />
+                        <ArrowLeft aria-hidden="true" size={20} />
                     </button>
 
                     <div>
@@ -128,7 +128,7 @@ export default function Analytics() {
                     }
                     className="analytics-button"
                 >
-                    <RefreshCw size={15} />
+                    <RefreshCw aria-hidden="true" size={15} />
                     Refresh
                 </button>
 
@@ -137,7 +137,7 @@ export default function Analytics() {
             <div className="analytics-content">
 
                 {loading && (
-                    <p className="text-sm text-slate-400">
+                    <p role="status" className="text-sm text-slate-400">
                         Analyzing infrastructure...
                     </p>
                 )}
@@ -191,7 +191,7 @@ export default function Analytics() {
                             nodes={analytics.criticalNodes}
                         />
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-400">
                             Analysis completed in
                             {" "}{analytics.durationMs} ms.
                         </p>

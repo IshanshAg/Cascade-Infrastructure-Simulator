@@ -78,15 +78,16 @@ export default function Login() {
 
                 <button
                     type="submit"
-                    disabled={loading}
-                    className="w-full rounded-md bg-blue-600
+                    aria-busy={loading} disabled={loading}
+                    className="w-full rounded-md bg-blue-700 text-white
                                py-2.5 text-sm font-medium
-                               hover:bg-blue-500
+                               hover:bg-blue-600
                                disabled:opacity-50"
                 >
                     {loading ? "Signing in..." : "Sign in"}
                 </button>
 
+                <span className="sr-only" role="status">{loading && "Submitting form…"}</span>
             </form>
 
             <p className="text-sm text-slate-400 mt-6">

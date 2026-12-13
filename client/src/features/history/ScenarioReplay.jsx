@@ -114,7 +114,14 @@ export default function ScenarioReplay({ scenario }) {
 
             </div>
 
-            <p className="text-xs text-slate-500 mt-3">
+            <details className="mt-3 text-sm">
+                <summary>View saved component statuses</summary>
+                <ul>{nodes.map(node => (
+                    <li key={node.id}>{node.data.label}: {STATUS_CONFIG[node.data.status]?.label || "Unknown"}</li>
+                ))}</ul>
+            </details>
+
+            <p className="text-xs text-slate-400 mt-3">
                 This replay displays the original stored
                 simulation without modifying the current project.
             </p>

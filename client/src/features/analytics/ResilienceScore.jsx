@@ -121,7 +121,7 @@ export default function ResilienceScore({ resilience }) {
 
             </div>
 
-            <p className="text-xs text-slate-500 mt-4">
+            <p className="text-xs text-slate-400 mt-4">
                 Based on individual component failure
                 simulations, not measured production uptime.
             </p>

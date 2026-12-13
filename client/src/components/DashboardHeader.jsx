@@ -43,7 +43,7 @@ export default function DashboardHeader() {
                     onClick={() => navigate("/dashboard")}
                     className="flex items-center gap-3"
                 >
-                    <Workflow
+                    <Workflow aria-hidden="true"
                         size={24}
                         className="text-blue-400"
                     />
@@ -60,7 +60,7 @@ export default function DashboardHeader() {
                             {user?.name}
                         </p>
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-400">
                             {user?.email}
                         </p>
                     </div>
@@ -73,13 +73,13 @@ export default function DashboardHeader() {
 
                     <button
                         onClick={handleLogout}
-                        disabled={loading}
+                        aria-busy={loading} disabled={loading}
                         title="Sign out"
                         aria-label="Sign out"
                         className="text-slate-400 hover:text-white
                                    p-2 disabled:opacity-50"
                     >
-                        <LogOut size={18} />
+                        <LogOut aria-hidden="true" size={18} />
                     </button>
 
                 </div>

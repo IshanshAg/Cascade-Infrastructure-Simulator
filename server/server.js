@@ -1,44 +1,85 @@
 import "dotenv/config";
 
+import mongoose from "mongoose";
+
 import app from "./src/app.js";
 import connectDB from "./src/config/db.js";
+import User from "./src/models/User.js";
 
-const PORT = process.env.PORT || 5000;
+import { validateEnv } from "./src/config/env.js";
 
-const startServer = async () => {
+let server;
+let shuttingDown = false;
+
+async function startServer() {
     try {
-        const requiredVariables = [
-            "MONGODB_URI",
-            "JWT_SECRET"
-        ];
-
-        for (const variable of requiredVariables) {
-            if (!process.env[variable]) {
-                throw new Error(
-                    `Missing environment variable: ${variable}`
-                );
-            }
-        }
-
-        if (process.env.JWT_SECRET.length < 32) {
-            throw new Error("JWT_SECRET is too short");
-        }
+        const env = validateEnv();
 
         await connectDB();
 
-        app.listen(PORT, () => {
+        await User.init();
+
+        server = app.listen(env.PORT, () => {
             console.log(
-                `Cascade server running on port ${PORT}`
+                `Cascade API running on port ${env.PORT}`
+            );
+
+            console.log(
+                `Environment: ${env.NODE_ENV}`
             );
         });
-    } catch (error) {
+
+        server.on("error", () => {
+            console.error("HTTP server failed.");
+            shutdown(1);
+        });
+
+    } catch {
         console.error(
-            "Server startup failed:",
-            error.message
+            "Server startup failed. Check environment and database configuration."
         );
+
+        await mongoose.disconnect();
 
         process.exit(1);
     }
-};
+}
+
+async function shutdown(exitCode = 0) {
+    if (shuttingDown) return;
+
+    shuttingDown = true;
+
+    console.log("Shutting down Cascade API...");
+
+    const timeout = setTimeout(() => {
+        process.exit(1);
+    }, 10000);
+
+    timeout.unref();
+
+    try {
+        if (server) {
+            await new Promise((resolve, reject) => {
+                server.close(error => {
+                    if (error) reject(error);
+                    else resolve();
+                });
+            });
+        }
+
+        await mongoose.disconnect();
+
+        clearTimeout(timeout);
+
+        process.exit(exitCode);
+
+    } catch {
+        process.exit(1);
+    }
+}
+
+process.on("SIGINT", () => shutdown());
+process.on("SIGTERM", () => shutdown());
 
 startServer();
