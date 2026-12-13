@@ -7,11 +7,13 @@
     "dev": "concurrently -n server,client \"npm run dev --prefix server\" \"npm run dev --prefix client\"",
     "server": "npm run dev --prefix server",
     "client": "npm run dev --prefix client",
+    "start": "npm start --prefix server",
     "test": "npm run test:server && npm run test:client",
     "build": "npm run build --prefix client",
     "setup": "npm install --prefix server && npm install --prefix client",
     "test:server": "npm run test --prefix server",
-    "test:client": "npm run test --prefix client"
+    "test:client": "npm run test --prefix client",
+    "build:production": "npm ci --prefix server --omit=dev && npm ci --prefix client --include=dev && npm run build"
   },
   "author": "Ishansh Agarwal",
   "license": "MIT",

@@ -3,6 +3,9 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
 
 // ============================================
 // ROUTE IMPORTS
@@ -46,6 +49,18 @@ import {
 // ============================================
 
 const app = express();
+
+
+// ============================================
+// REVERSE PROXY CONFIGURATION
+// ============================================
+
+// Trust one reverse-proxy hop in production
+
+if (process.env.NODE_ENV === "production") {
+    app.set("trust proxy", 1);
+}
+
 
 const clientUrl =
     process.env.CLIENT_URL || "http://localhost:5173";
@@ -104,30 +119,29 @@ app.use("/api/v1", validateOrigin);
 
 
 // ============================================
-// ROOT ENDPOINT
+// DEVELOPMENT-ONLY ROOT ENDPOINT
 // ============================================
 
-app.get("/", (req, res) => {
+if (
+    process.env.NODE_ENV !== "production" &&
+    process.env.SERVE_CLIENT !== "true"
+) {
 
-    res.json({
-        success: true,
-        message: "Cascade API"
+    app.get("/", (req, res) => {
+
+        res.json({
+            success: true,
+            message: "Cascade API"
+        });
+
     });
 
-});
+}
 
 
 // ============================================
 // API ROUTES
 // ============================================
-
-// Health Check Routes
-
-app.use(
-    "/api/v1/health",
-    healthRoutes
-);
-
 
 // Authentication Routes
 
@@ -167,6 +181,84 @@ app.use(
     "/api/v1/projects",
     historyRoutes
 );
+
+
+// Health Check Routes
+
+app.use(
+    "/api/v1/health",
+    healthRoutes
+);
+
+
+// ============================================
+// PRODUCTION REACT FRONTEND HOSTING
+// ============================================
+
+if (
+    process.env.NODE_ENV === "production" ||
+    process.env.SERVE_CLIENT === "true"
+) {
+    // Resolve the current file and directory
+    // for ES module compatibility
+
+    const __filename = fileURLToPath(
+        import.meta.url
+    );
+
+    const __dirname = path.dirname(
+        __filename
+    );
+
+
+    // Resolve the React production build directory
+
+    const clientDist = path.resolve(
+        __dirname,
+        "../../client/dist"
+    );
+
+
+    // Serve compiled React static files
+
+    app.use(
+        express.static(clientDist)
+    );
+
+
+    // ========================================
+    // REACT ROUTER FALLBACK
+    // ========================================
+
+    app.get(/.*/, (req, res, next) => {
+
+        // Preserve API routes and API 404 responses
+
+        if (
+            req.path === "/api" ||
+            req.path.startsWith("/api/")
+        ) {
+            return next();
+        }
+
+
+        // Prevent missing static assets from
+        // returning the React HTML document
+
+        if (path.extname(req.path)) {
+            return next();
+        }
+
+
+        // Serve React application for frontend routes
+
+        res.sendFile(
+            path.join(clientDist, "index.html")
+        );
+
+    });
+
+}
 
 
 // ============================================
