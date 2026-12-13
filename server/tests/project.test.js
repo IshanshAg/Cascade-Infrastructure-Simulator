@@ -53,6 +53,7 @@ const testGraph = {
 // ============================================
 
 const createProject = async () => {
+
     const response = await agent
         .post("/api/v1/projects")
         .send(projectData);
@@ -64,6 +65,7 @@ const createProject = async () => {
 
 
 const registerOtherUser = async () => {
+
     const otherAgent = request.agent(app);
 
     const registration = await otherAgent
@@ -85,6 +87,7 @@ const registerOtherUser = async () => {
 // ============================================
 
 beforeAll(async () => {
+
     process.env.JWT_SECRET =
         "cascade-project-testing-secret-not-production";
 
@@ -98,10 +101,11 @@ beforeAll(async () => {
 
 
 // ============================================
-// RESET DATABASE BEFORE EACH TEST
+// RESET TEST DATABASE BEFORE EACH TEST
 // ============================================
 
 beforeEach(async () => {
+
     await Simulation.deleteMany({});
     await Project.deleteMany({});
     await User.deleteMany({});
@@ -125,6 +129,7 @@ beforeEach(async () => {
 // ============================================
 
 afterAll(async () => {
+
     await mongoose.disconnect();
 
     if (mongoServer) {
@@ -139,7 +144,8 @@ afterAll(async () => {
 
 describe("Project API", () => {
 
-    // Test 1
+    // Test 1 — Authentication Protection
+
     it("rejects unauthenticated requests", async () => {
 
         const response = await request(app)
@@ -149,7 +155,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 2
+    // Test 2 — Create Project
+
     it("creates a project", async () => {
 
         const project = await createProject();
@@ -162,7 +169,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 3
+    // Test 3 — Empty Project Name
+
     it("rejects an empty project name", async () => {
 
         const response = await agent
@@ -175,7 +183,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 4
+    // Test 4 — List Projects
+
     it("lists the user's projects", async () => {
 
         await createProject();
@@ -193,7 +202,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 5
+    // Test 5 — Retrieve Project
+
     it("retrieves a project by ID", async () => {
 
         const project = await createProject();
@@ -208,7 +218,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 6
+    // Test 6 — Update Project
+
     it("updates project details", async () => {
 
         const project = await createProject();
@@ -226,7 +237,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 7
+    // Test 7 — Invalid MongoDB ID
+
     it("rejects invalid MongoDB IDs", async () => {
 
         const response = await agent
@@ -236,7 +248,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 8
+    // Test 8 — Missing Project
+
     it("returns 404 for a missing project", async () => {
 
         const id = new mongoose.Types.ObjectId();
@@ -248,7 +261,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 9
+    // Test 9 — Project Ownership Protection
+
     it("prevents access to another user's project", async () => {
 
         const project = await createProject();
@@ -292,7 +306,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 10
+    // Test 10 — Save Valid Infrastructure Graph
+
     it("saves a valid infrastructure graph", async () => {
 
         const project = await createProject();
@@ -315,7 +330,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 11
+    // Test 11 — Reject Invalid Graph
+
     it("rejects an invalid graph", async () => {
 
         const project = await createProject();
@@ -340,7 +356,8 @@ describe("Project API", () => {
     });
 
 
-    // Test 12
+    // Test 12 — Delete Project and Simulation History
+
     it("deletes a project and its simulation history", async () => {
 
         const project = await createProject();
@@ -385,8 +402,8 @@ describe("Simulation API", () => {
 
     let url;
 
-    // Create a fresh project and infrastructure
-    // graph before every simulation test.
+
+    // Create a fresh project before every test
 
     beforeEach(async () => {
 
@@ -402,6 +419,7 @@ describe("Simulation API", () => {
 
 
     // Test 13 — Baseline Simulation
+
     it("runs a baseline simulation", async () => {
 
         const response = await agent
@@ -424,6 +442,7 @@ describe("Simulation API", () => {
 
 
     // Test 14 — Invalid Component ID
+
     it("rejects unknown component IDs", async () => {
 
         const response = await agent
@@ -438,7 +457,8 @@ describe("Simulation API", () => {
     });
 
 
-    // Test 15 — Invalid Request Structure
+    // Test 15 — Invalid Simulation Payload
+
     it("rejects invalid simulation payloads", async () => {
 
         const response = await agent
@@ -454,6 +474,7 @@ describe("Simulation API", () => {
 
 
     // Test 16 — Malformed Project ID
+
     it("rejects malformed project IDs", async () => {
 
         await agent
@@ -466,6 +487,7 @@ describe("Simulation API", () => {
 
 
     // Test 17 — Cycle Analysis
+
     it("returns cycle analysis for an acyclic graph", async () => {
 
         const response = await agent
@@ -482,6 +504,7 @@ describe("Simulation API", () => {
 
 
     // Test 18 — Unauthenticated Simulation
+
     it("rejects unauthenticated simulations", async () => {
 
         await request(app)
@@ -494,6 +517,7 @@ describe("Simulation API", () => {
 
 
     // Test 19 — Unauthenticated Cycle Analysis
+
     it("rejects unauthenticated cycle analysis", async () => {
 
         await request(app)
@@ -503,6 +527,7 @@ describe("Simulation API", () => {
 
 
     // Test 20 — Simulation Ownership Protection
+
     it("prevents another user from running simulations", async () => {
 
         const otherAgent = await registerOtherUser();
@@ -517,6 +542,7 @@ describe("Simulation API", () => {
 
 
     // Test 21 — Cycle Analysis Ownership Protection
+
     it("prevents another user from reading cycles", async () => {
 
         const otherAgent = await registerOtherUser();
@@ -524,6 +550,410 @@ describe("Simulation API", () => {
         await otherAgent
             .get(`${url}/cycles`)
             .expect(404);
+    });
+
+});
+
+
+// ============================================
+// PHASE 8 — ANALYTICS AND SIMULATION HISTORY
+// ============================================
+
+describe("Analytics and simulation history", () => {
+
+    let projectId;
+
+
+    // ============================================
+    // INITIALIZE PROJECT BEFORE EACH TEST
+    // ============================================
+
+    beforeEach(async () => {
+
+        const project = await createProject();
+
+        projectId = project._id;
+
+        await agent
+            .put(`/api/v1/projects/${projectId}/graph`)
+            .send(testGraph)
+            .expect(200);
+    });
+
+
+    // ============================================
+    // HELPER — SAVE BASELINE SCENARIO
+    // ============================================
+
+    async function saveBaseline(name) {
+
+        const response = await agent
+            .post(
+                `/api/v1/projects/${projectId}/simulations`
+            )
+            .send({
+                name,
+                failedNodeIds: []
+            })
+            .expect(201);
+
+        expect(response.body.data._id)
+            .toBeTruthy();
+
+        return response.body.data;
+    }
+
+
+    // Test 22 — Project Analytics
+
+    it("returns project analytics", async () => {
+
+        const response = await agent.get(
+            `/api/v1/projects/${projectId}/analytics`
+        );
+
+        expect(response.status).toBe(200);
+
+        expect(response.body.data)
+            .toHaveProperty("resilience");
+
+        expect(response.body.data)
+            .toHaveProperty("criticalNodes");
+    });
+
+
+    // Test 23 — Critical Component Rankings
+
+    it("returns critical component rankings", async () => {
+
+        const response = await agent.get(
+            `/api/v1/projects/${projectId}/critical-nodes`
+        );
+
+        expect(response.status).toBe(200);
+
+        expect(
+            Array.isArray(response.body.data)
+        ).toBe(true);
+    });
+
+
+    // Test 24 — Save Baseline Scenario
+
+    it("saves a baseline scenario", async () => {
+
+        const response = await agent
+            .post(
+                `/api/v1/projects/${projectId}/simulations`
+            )
+            .send({
+                name: "Baseline",
+                failedNodeIds: []
+            });
+
+        expect(response.status).toBe(201);
+
+        expect(response.body.data.graphSnapshot)
+            .toBeDefined();
+
+        expect(
+            response.body.data.result.metrics.blastRadius
+        ).toBe(0);
+    });
+
+
+    // Test 25 — Unknown Component IDs
+
+    it("rejects unknown failed component IDs", async () => {
+
+        const response = await agent
+            .post(
+                `/api/v1/projects/${projectId}/simulations`
+            )
+            .send({
+                name: "Invalid scenario",
+                failedNodeIds: ["missing-node"]
+            });
+
+        expect(response.status).toBe(400);
+    });
+
+
+    // Test 26 — Fabricated Client Results
+
+    it("rejects fabricated client results", async () => {
+
+        const response = await agent
+            .post(
+                `/api/v1/projects/${projectId}/simulations`
+            )
+            .send({
+                name: "Invalid scenario",
+                failedNodeIds: [],
+                result: {
+                    blastRadius: 0
+                }
+            });
+
+        expect(response.status).toBe(400);
+    });
+
+
+    // Test 27 — Paginated Simulation History
+
+    it("returns paginated history", async () => {
+
+        const response = await agent.get(
+            `/api/v1/projects/${projectId}/simulations?page=1&limit=5`
+        );
+
+        expect(response.status).toBe(200);
+
+        expect(response.body.data.pagination.limit)
+            .toBe(5);
+
+        expect(
+            Array.isArray(
+                response.body.data.simulations
+            )
+        ).toBe(true);
+    });
+
+
+    // Test 28 — Retrieve and Delete Saved Scenario
+
+    it("retrieves and deletes a saved scenario", async () => {
+
+        const created = await agent
+            .post(
+                `/api/v1/projects/${projectId}/simulations`
+            )
+            .send({
+                name: "History test",
+                failedNodeIds: []
+            });
+
+        expect(created.status).toBe(201);
+
+        const simulationId = created.body.data._id;
+
+        const url =
+            `/api/v1/projects/${projectId}` +
+            `/simulations/${simulationId}`;
+
+        const retrieved = await agent.get(url);
+
+        expect(retrieved.status).toBe(200);
+
+        expect(retrieved.body.data.graphSnapshot)
+            .toBeDefined();
+
+        const deleted = await agent.delete(url);
+
+        expect(deleted.status).toBe(200);
+
+        const missing = await agent.get(url);
+
+        expect(missing.status).toBe(404);
+    });
+
+
+    // ============================================
+    // TEST 29 — HISTORICAL SNAPSHOT PRESERVATION
+    // ============================================
+
+    it("preserves the original snapshot after a project graph edit", async () => {
+
+        const url = `/api/v1/projects/${projectId}`;
+
+        // Save the original scenario
+
+        const saved = await saveBaseline(
+            "Snapshot test"
+        );
+
+        expect(saved.graphSnapshot)
+            .toMatchObject(testGraph);
+
+
+        // Add a temporary disconnected backend
+
+        const updatedGraph = {
+            nodes: [
+                ...testGraph.nodes,
+                {
+                    id: "backend-1",
+                    type: "backend",
+
+                    data: {
+                        label: "Temporary Backend",
+                        description: ""
+                    },
+
+                    position: {
+                        x: 300,
+                        y: 200
+                    }
+                }
+            ],
+
+            edges: []
+        };
+
+
+        // Save the updated infrastructure
+
+        await agent
+            .put(`${url}/graph`)
+            .send(updatedGraph)
+            .expect(200);
+
+
+        // Verify the current project contains two nodes
+
+        const current = await agent
+            .get(url)
+            .expect(200);
+
+        expect(
+            current.body.data.project.nodes
+                .map(node => node.id)
+                .sort()
+        ).toEqual([
+            "backend-1",
+            "db-1"
+        ]);
+
+
+        // Retrieve the original saved scenario
+
+        const replay = await agent
+            .get(`${url}/simulations/${saved._id}`)
+            .expect(200);
+
+
+        // Verify historical graph remains unchanged
+
+        expect(
+            replay.body.data.graphSnapshot
+        ).toEqual(saved.graphSnapshot);
+
+
+        // Verify historical metrics remain unchanged
+
+        expect(
+            replay.body.data.result.metrics
+        ).toEqual(saved.result.metrics);
+    });
+
+
+    // ============================================
+    // HELPER — VERIFY ALL SIX PROTECTED ENDPOINTS
+    // ============================================
+
+    async function checkRestrictedEndpoints(client, status) {
+
+        const url = `/api/v1/projects/${projectId}`;
+
+        const history = `${url}/simulations`;
+
+        const saved = await saveBaseline(
+            "Owner scenario"
+        );
+
+        const detail = `${history}/${saved._id}`;
+
+
+        // Endpoint 1 — Project Analytics
+
+        await client
+            .get(`${url}/analytics`)
+            .expect(status);
+
+
+        // Endpoint 2 — Critical Components
+
+        await client
+            .get(`${url}/critical-nodes`)
+            .expect(status);
+
+
+        // Endpoint 3 — Save Scenario
+
+        await client
+            .post(history)
+            .send({
+                name: "Unauthorized scenario",
+                failedNodeIds: []
+            })
+            .expect(status);
+
+
+        // Endpoint 4 — Simulation History
+
+        await client
+            .get(history)
+            .expect(status);
+
+
+        // Endpoint 5 — Retrieve Scenario
+
+        await client
+            .get(detail)
+            .expect(status);
+
+
+        // Endpoint 6 — Delete Scenario
+
+        await client
+            .delete(detail)
+            .expect(status);
+
+
+        // Verify the owner's scenario still exists
+
+        await agent
+            .get(detail)
+            .expect(200);
+
+
+        // Verify unauthorized writes did not alter history
+
+        expect(
+            await Simulation.countDocuments({
+                projectId
+            })
+        ).toBe(1);
+    }
+
+
+    // ============================================
+    // TEST 30 — AUTHENTICATION PROTECTION
+    // ============================================
+
+    it("requires authentication on all six analytics and history endpoints", async () => {
+
+        await checkRestrictedEndpoints(
+            request(app),
+            401
+        );
+
+    });
+
+
+    // ============================================
+    // TEST 31 — OWNERSHIP PROTECTION
+    // ============================================
+
+    it("hides all six analytics and history endpoints from other users", async () => {
+
+        const otherAgent = await registerOtherUser();
+
+        await checkRestrictedEndpoints(
+            otherAgent,
+            404
+        );
+
     });
 
 });

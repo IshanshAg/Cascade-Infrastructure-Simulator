@@ -7,6 +7,8 @@ import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import projectRoutes from "./routes/project.routes.js";
 import simulationRoutes from "./routes/simulation.routes.js";
+import analyticsRoutes from "./routes/analytics.routes.js";
+import historyRoutes from "./routes/history.routes.js";
 
 import {
     notFound,
@@ -61,6 +63,8 @@ app.use("/api/v1/health", healthRoutes);
 app.use("/api/v1/auth", authRoutes);
 app.use("/api/v1/projects", projectRoutes);
 app.use("/api/v1/projects", simulationRoutes);
+app.use("/api/v1/projects", analyticsRoutes);
+app.use("/api/v1/projects", historyRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

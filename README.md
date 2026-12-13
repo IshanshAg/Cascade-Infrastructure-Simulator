@@ -54,6 +54,17 @@ The application provides an interactive graph editor, deterministic failure simu
 - Complete infrastructure recovery
 - Before-and-after recovery metrics
 - Read-only simulation overlays
+- Critical infrastructure component identification
+- Single point of failure analysis
+- Infrastructure resilience scoring
+- Component failure impact ranking
+- Dependency and risk distribution analytics
+- Interactive Recharts analytics dashboard
+- Persistent simulation scenarios
+- Immutable historical graph snapshots
+- Paginated simulation history
+- Read-only historical scenario replay
+- Side-by-side scenario comparison
 
 ## Technology Stack
 
@@ -97,6 +108,14 @@ Benchmark results:
 
 Simulation results do not modify the original infrastructure graph.
 
+## Infrastructure Resilience
+
+Cascade evaluates the structural resilience of an infrastructure model by independently simulating the failure of every component.
+
+Resilience Score = 100 - Average Single-Failure Blast Radius
+
+The score provides a deterministic comparison of modelled infrastructure configurations. It is not a measured uptime or SLA guarantee.
+
 ## Documentation
 
 - [Requirements](docs/requirements.md)
@@ -107,6 +126,9 @@ Simulation results do not modify the original infrastructure graph.
 - ![Infrastructure Studio](screenshots/infrastructure-studio.png)
 - ![Failure Simulation](screenshots/simulation-cascade.png)
 - ![Recovery Analysis](screenshots/simulation-recovery.png)
+- ![Analytics Dashboard](screenshots/analytics-dashboard.png)
+- ![Simulation History](screenshots/simulation-history.png)
+- ![Scenario Comparison](screenshots/scenario-comparison.png)
 
 ## Local Development
 

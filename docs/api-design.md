@@ -202,3 +202,63 @@ Returns detected circular dependency paths and their corresponding component lab
 The endpoints operate on the most recently saved project graph. Unsaved frontend changes are not included.
 
 Simulation execution does not modify the original infrastructure graph.
+
+## Analytics Endpoints
+
+### GET /api/v1/projects/:id/analytics
+
+Returns infrastructure overview, resilience score, critical component rankings, single points of failure, dependency distribution, component distribution, risk distribution, circular dependency analysis and execution duration.
+
+### GET /api/v1/projects/:id/critical-nodes
+
+Returns components ranked by individual failure impact.
+
+Both endpoints require authentication and project ownership.
+
+## Simulation History Endpoints
+
+### POST /api/v1/projects/:id/simulations
+
+Creates a saved simulation scenario.
+
+Request body:
+
+```json
+{
+    "name": "Database Cluster Outage",
+    "description": "Failure of both database instances.",
+    "failedNodeIds": ["database-001", "database-002"]
+}
+```
+
+The server retrieves the saved infrastructure, validates failed component identifiers, executes the simulation and stores the resulting snapshot.
+
+Returns HTTP 201 on success.
+
+### GET /api/v1/projects/:id/simulations
+
+Returns paginated simulation history.
+
+Query parameters:
+
+- page: Positive integer, default 1.
+- limit: Integer between 1 and 50, default 10.
+
+The response includes scenario summaries and pagination metadata.
+
+### GET /api/v1/projects/:id/simulations/:simulationId
+
+Returns the complete saved scenario, including its original graph snapshot and simulation result.
+
+### DELETE /api/v1/projects/:id/simulations/:simulationId
+
+Permanently deletes the specified saved scenario.
+
+### Authentication and Errors
+
+- 400: Invalid identifier, request payload or pagination parameters.
+- 401: Authentication required.
+- 404: Project or scenario not found, or resource does not belong to the authenticated user.
+- 500: Unexpected server error.
+
+Clients cannot supply their own simulation result or graph snapshot when saving a scenario.

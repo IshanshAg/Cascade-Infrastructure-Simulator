@@ -258,3 +258,55 @@ The current frontend is a temporary connectivity verification screen.
 - Simulation uses the saved infrastructure graph.
 - Concurrent modifications from another browser session may require reloading the workspace.
 - Recovery comparisons describe deterministic model states rather than real-world recovery time.
+
+## Phase 8 - Analytics, Resilience Scoring and Simulation History
+
+### Implementation
+
+- Implemented single-component failure analysis.
+- Added critical component ranking.
+- Added modelled single point of failure detection.
+- Implemented infrastructure resilience scoring.
+- Added dependency and risk distribution analytics.
+- Developed analytics dashboard using Recharts.
+- Finalized the Simulation database model.
+- Implemented backend-generated graph snapshots.
+- Added scenario creation, retrieval, listing and deletion.
+- Implemented paginated simulation history.
+- Added historical scenario replay.
+- Implemented side-by-side scenario comparison.
+- Added graph configuration comparison.
+- Added analytics engine and history utility tests.
+- Extended API integration tests.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Critical component ranking | Pending |
+| Resilience score calculation | Pending |
+| Single point of failure detection | Pending |
+| Analytics API | Pending |
+| Analytics dashboard | Pending |
+| Scenario persistence | Pending |
+| History pagination | Pending |
+| Historical snapshot preservation | Pending |
+| Scenario replay | Pending |
+| Scenario comparison | Pending |
+| Scenario deletion | Pending |
+| Project ownership isolation | Pending |
+| Automated tests | Pending |
+| Production build | Pending |
+| ESLint | Pending |
+
+### Known Limitations
+
+- Resilience scoring assumes equally weighted individual component failures.
+- Failure probabilities, component capacities and real-world traffic are not modelled.
+- Risk classification thresholds are application-defined heuristics.
+- Analytics are calculated synchronously on request.
+- Scenario saving recomputes the simulation using the currently saved graph.
+- Historical replay displays stored results rather than reexecuting the engine.
+- Scenario comparison is descriptive rather than a statistical reliability analysis.
+- Simulation history does not currently enforce a per-project storage quota.
+- Project and scenario deletion are separate database operations unless transactional cleanup is implemented.

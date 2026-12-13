@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import {
     useParams,
@@ -26,6 +26,9 @@ import FailurePanel from
 import PropagationPanel from
     "../features/simulation/PropagationPanel";
 
+import SaveScenarioDialog from
+    "../features/history/SaveScenarioDialog";
+
 import {
     STATUS_CONFIG,
     sameFailureSelection
@@ -34,19 +37,56 @@ import {
 import "../features/infrastructure/studio.css";
 import "../features/simulation/simulation.css";
 
+
 function SimulationWorkspace() {
+
     const { id } = useParams();
+
     const navigate = useNavigate();
 
-    const project = useSimulationStore(state => state.project);
-    const result = useSimulationStore(state => state.result);
-    const loading = useSimulationStore(state => state.loading);
-    const running = useSimulationStore(state => state.running);
-    const error = useSimulationStore(state => state.error);
+
+    // ============================================
+    // SIMULATION STORE STATE
+    // ============================================
+
+    const project = useSimulationStore(
+        state => state.project
+    );
+
+    const result = useSimulationStore(
+        state => state.result
+    );
+
+    const loading = useSimulationStore(
+        state => state.loading
+    );
+
+    const running = useSimulationStore(
+        state => state.running
+    );
+
+    const error = useSimulationStore(
+        state => state.error
+    );
 
     const failedNodeIds = useSimulationStore(
         state => state.failedNodeIds
     );
+
+
+    // ============================================
+    // LOCAL COMPONENT STATE
+    // ============================================
+
+    const [saveDialogOpen, setSaveDialogOpen] =
+        useState(false);
+
+    const [notice, setNotice] = useState("");
+
+
+    // ============================================
+    // SIMULATION STORE ACTIONS
+    // ============================================
 
     const loadProject = useSimulationStore(
         state => state.loadProject
@@ -60,30 +100,61 @@ function SimulationWorkspace() {
         state => state.reset
     );
 
+
+    // ============================================
+    // LOAD PROJECT
+    // ============================================
+
     useEffect(() => {
+
         loadProject(id);
 
         return () => reset();
+
     }, [id, loadProject, reset]);
+
+
+    // ============================================
+    // CHECK FOR UNAPPLIED FAILURE SELECTIONS
+    // ============================================
 
     const pending = !sameFailureSelection(
         failedNodeIds,
         result?.failedNodeIds || []
     );
 
+    const canSave =
+        Boolean(result) && !pending && !running;
+
+
+    // ============================================
+    // LOADING STATE
+    // ============================================
+
     if (loading) {
+
         return (
-            <div className="min-h-screen flex items-center
-                            justify-center text-sm text-slate-400">
+            <div
+                className="min-h-screen flex items-center
+                           justify-center text-sm text-slate-400"
+            >
                 Loading simulation workspace...
             </div>
         );
     }
 
+
+    // ============================================
+    // PROJECT ERROR STATE
+    // ============================================
+
     if (!project || project._id !== id) {
+
         return (
-            <div className="min-h-screen flex flex-col
-                            items-center justify-center gap-4">
+            <div
+                className="min-h-screen flex flex-col
+                           items-center justify-center gap-4"
+            >
 
                 <p className="text-sm text-red-400">
                     {error || "Project unavailable."}
@@ -107,22 +178,100 @@ function SimulationWorkspace() {
         );
     }
 
+
+    // ============================================
+    // SIMULATION WORKSPACE LAYOUT
+    // ============================================
+
     return (
         <div className="studio-layout">
 
+            {/* Simulation Toolbar */}
+
             <SimulationToolbar
+
                 onBack={() =>
                     navigate(`/projects/${id}/studio`)
                 }
+
+                onAnalytics={() =>
+                    navigate(`/projects/${id}/analytics`)
+                }
+
+                onHistory={() =>
+                    navigate(`/projects/${id}/history`)
+                }
+
+                onSave={() => {
+                    if (canSave) {
+                        setSaveDialogOpen(true);
+                    }
+                }}
+
+                canSave={canSave}
             />
 
+
+            {/* Success Notification */}
+
+            {notice && (
+
+                <div
+                    role="status"
+                    className="px-4 py-2 text-xs text-emerald-400
+                               bg-emerald-950/30"
+                >
+
+                    {notice}
+
+                    <button
+                        onClick={() => setNotice("")}
+                        className="ml-4 text-slate-400"
+                    >
+                        Dismiss
+                    </button>
+
+                </div>
+            )}
+
+
+            {/* Save Scenario Dialog */}
+
+            {saveDialogOpen && canSave && (
+
+                <SaveScenarioDialog
+
+                    projectId={id}
+
+                    failedNodeIds={result.failedNodeIds}
+
+                    onClose={() =>
+                        setSaveDialogOpen(false)
+                    }
+
+                    onSaved={scenario => {
+
+                        setSaveDialogOpen(false);
+
+                        setNotice(
+                            `Scenario "${scenario.name}" saved successfully.`
+                        );
+                    }}
+                />
+            )}
+
+
+            {/* Error Notification */}
+
             {error && (
+
                 <div
                     role="alert"
                     className="flex justify-between items-center
                                bg-red-950/40 border-b border-red-900
                                px-4 py-2 text-xs text-red-300"
                 >
+
                     <span>{error}</span>
 
                     <button
@@ -135,28 +284,47 @@ function SimulationWorkspace() {
                 </div>
             )}
 
+
+            {/* Simulation Metrics */}
+
             <SimulationMetrics />
+
+
+            {/* Main Simulation Workspace */}
 
             <div className="studio-workspace simulation-workspace">
 
+                {/* Failure Selection Panel */}
+
                 <FailurePanel />
 
+                {/* Infrastructure Simulation Canvas */}
+
                 <SimulationCanvas />
+
+                {/* Failure Propagation Panel */}
 
                 <PropagationPanel />
 
             </div>
 
+
+            {/* Simulation Footer */}
+
             <footer className="studio-footer">
+
+                {/* Component Status Legend */}
 
                 <div className="simulation-legend">
 
                     {Object.entries(STATUS_CONFIG).map(
                         ([key, status]) => (
+
                             <div
                                 key={key}
                                 className="simulation-legend-item"
                             >
+
                                 <span
                                     className="simulation-status-dot"
                                     style={{
@@ -164,7 +332,9 @@ function SimulationWorkspace() {
                                     }}
                                 />
 
-                                <span>{status.label}</span>
+                                <span>
+                                    {status.label}
+                                </span>
 
                             </div>
                         )
@@ -172,12 +342,17 @@ function SimulationWorkspace() {
 
                 </div>
 
+
+                {/* Simulation Execution Status */}
+
                 <span role="status">
+
                     {running
                         ? "Executing simulation..."
                         : pending
                             ? "Unapplied failure selection"
                             : "Simulation ready"}
+
                 </span>
 
             </footer>
@@ -186,10 +361,18 @@ function SimulationWorkspace() {
     );
 }
 
+
+// ============================================
+// REACT FLOW PROVIDER
+// ============================================
+
 export default function Simulation() {
+
     return (
         <ReactFlowProvider>
+
             <SimulationWorkspace />
+
         </ReactFlowProvider>
     );
 }

@@ -15,6 +15,13 @@ const simulationSchema = new mongoose.Schema(
             maxlength: 100
         },
 
+        description: {
+            type: String,
+            trim: true,
+            maxlength: 500,
+            default: ""
+        },
+
         graphSnapshot: {
             nodes: {
                 type: [mongoose.Schema.Types.Mixed],
@@ -29,16 +36,17 @@ const simulationSchema = new mongoose.Schema(
 
         failedNodeIds: {
             type: [String],
-            required: true,
-            validate: {
-                validator: ids => ids.length > 0,
-                message: "At least one failed node is required"
-            }
+            default: []
         },
 
         result: {
             type: mongoose.Schema.Types.Mixed,
             required: true
+        },
+
+        engineVersion: {
+            type: String,
+            default: "1.0.0"
         }
     },
     {

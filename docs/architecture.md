@@ -163,3 +163,62 @@ The previous and current simulation results are compared to calculate:
 ### Navigation
 
 Unsaved infrastructure changes must be saved before navigating from the Infrastructure Studio to the Simulation Lab.
+
+## Infrastructure Analytics and Resilience
+
+The analytics engine evaluates infrastructure risk by independently simulating the failure of every component in a project.
+
+### Critical Component Analysis
+
+Components are ranked according to their individual failure blast radius. Cascading unavailability is used as a secondary ranking criterion.
+
+A modelled single point of failure is a component whose individual failure causes at least one other component to become unavailable.
+
+### Risk Classification
+
+- Critical: Blast radius greater than or equal to 50%.
+- High: Blast radius greater than or equal to 25% and below 50%.
+- Moderate: Blast radius greater than or equal to 10% and below 25%.
+- Low: Blast radius below 10%.
+
+### Resilience Score
+
+The resilience score is calculated as 100 minus the average blast radius of all individual component failure simulations.
+
+An empty infrastructure has no applicable resilience score.
+
+The score is a deterministic structural risk indicator. It does not represent measured availability, failure probability, SLA compliance or production reliability.
+
+### Computational Complexity
+
+Critical component analysis executes one simulation per infrastructure component.
+
+For mandatory-only dependency graphs, the propagation portion has a time complexity of O(V × (V + E)) across all individual failure simulations.
+
+Mixed dependency types and cycle-path extraction introduce additional processing costs.
+
+## Simulation History
+
+Simulation scenarios are stored in a separate MongoDB collection.
+
+Each scenario contains:
+
+- Project identifier
+- Scenario name and description
+- Infrastructure graph snapshot
+- Directly failed component identifiers
+- Backend-generated simulation result
+- Simulation engine version
+- Creation and update timestamps
+
+Historical replay uses the stored graph and simulation result rather than the current project graph.
+
+History listing is paginated and excludes full graph snapshots.
+
+All history operations enforce project ownership and scenario membership.
+
+### Scenario Comparison
+
+Two saved scenarios can be compared using blast radius, availability, direct failures and cascading impact.
+
+A warning is displayed when scenarios use different infrastructure configurations or engine versions.
