@@ -149,3 +149,56 @@ Requests for nonexistent projects or projects belonging to another user return H
 ### Limitations
 
 Project listing is currently unpaginated. Concurrent graph updates use last-write-wins behavior. Project and simulation history deletion are separate database operations and are not transactional.
+
+## Simulation Endpoints
+
+### Execute Simulation
+
+POST /api/v1/projects/:id/simulate
+
+Authentication: Required
+
+Request body:
+
+```json
+{
+    "failedNodeIds": ["node-001"]
+}
+```
+
+The endpoint loads the authenticated user's saved infrastructure graph and executes the failure simulation engine.
+
+Response data includes:
+
+- Project ID and project name
+- Directly failed component IDs
+- Component statuses and failure reasons
+- Blast radius and availability metrics
+- Propagation transitions
+- Circular dependency analysis
+- Simulation warnings
+- Engine execution duration in milliseconds
+
+Status codes:
+
+- 200: Simulation completed successfully
+- 400: Invalid request, project ID or component ID
+- 401: Authentication required
+- 404: Project does not exist or belongs to another user
+- 500: Unexpected server error
+
+An empty failedNodeIds array executes a baseline simulation and restores all components to their operational model state.
+
+### Circular Dependency Analysis
+
+GET /api/v1/projects/:id/cycles
+
+Authentication: Required
+
+Returns detected circular dependency paths and their corresponding component labels.
+
+### Simulation Behavior
+
+The endpoints operate on the most recently saved project graph. Unsaved frontend changes are not included.
+
+Simulation execution does not modify the original infrastructure graph.

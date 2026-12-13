@@ -32,6 +32,17 @@ The application provides an interactive graph editor, deterministic failure simu
 - Component and dependency property editing
 - Explicit graph saving and unsaved changes tracking
 - Frontend and backend graph validation
+- Deterministic infrastructure failure simulation
+- Queue-based cascading failure propagation
+- Single and multiple component failure scenarios
+- Mandatory, optional and redundant dependency evaluation
+- Circular dependency detection
+- Blast radius and availability calculations
+- Component-level failure explanations
+- Recovery simulation
+- Authenticated simulation REST APIs
+- Automated simulation engine testing
+- Simulation performance benchmarking
 
 ## Technology Stack
 
@@ -44,6 +55,23 @@ The application provides an interactive graph editor, deterministic failure simu
 ## Project Status
 
 Currently under development.
+
+## Simulation Benchmark
+
+The simulation engine can be benchmarked using a synthetic
+infrastructure graph containing 100 components and
+500 dependencies.
+
+Run the benchmark:
+
+npm run benchmark --prefix server
+
+Benchmark results:
+
+- Iterations: 1000
+- Average execution time: [Actual result]
+- P95 execution time: [Actual result]
+- Maximum execution time: [Actual result]
 
 ## Documentation
 

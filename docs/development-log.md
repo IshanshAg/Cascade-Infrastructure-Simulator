@@ -154,3 +154,58 @@ The current frontend is a temporary connectivity verification screen.
 - Unsaved changes protection does not cover every client-side navigation path.
 - Component types cannot currently be changed after creation.
 - Failure simulation and cycle analysis are not yet implemented.
+
+## Phase 6 - Failure Simulation Engine and APIs
+
+### Implementation
+
+- Implemented graph construction using adjacency maps.
+- Implemented queue-based failure propagation.
+- Added mandatory, optional and redundant dependency evaluation.
+- Implemented component state precedence.
+- Added support for multiple simultaneous failures.
+- Implemented circular dependency detection using DFS.
+- Added blast radius and availability metrics.
+- Implemented recovery through fresh simulation execution.
+- Added authenticated simulation and cycle detection endpoints.
+- Added project ownership and request validation.
+- Added automated simulation engine tests.
+- Added simulation performance benchmarking.
+
+### Verification
+
+| Check | Result |
+|---|---|
+| Mandatory failure propagation | Pending |
+| Optional dependency degradation | Pending |
+| Redundant dependency evaluation | Pending |
+| Multiple simultaneous failures | Pending |
+| Circular dependency termination | Pending |
+| Recovery simulation | Pending |
+| Graph immutability | Pending |
+| Simulation API | Pending |
+| API authentication | Pending |
+| Project ownership isolation | Pending |
+| Engine unit tests | Pending |
+| API integration tests | Pending |
+| Performance benchmark | Pending |
+| Regression tests | Pending |
+
+### Benchmark Results
+
+- Components: 100
+- Dependencies: 500
+- Iterations: 1000
+- Average execution time: Pending
+- P95 execution time: Pending
+- Maximum execution time: Pending
+
+### Known Limitations
+
+- Simulation operates on saved infrastructure rather than unsaved frontend changes.
+- Dependency relationships are deterministic.
+- Capacity constraints and partial resource failures are not modelled.
+- Circular dependency analysis reports DFS-discovered cycle paths rather than every possible cycle.
+- Propagation transitions represent algorithmic state changes rather than real-world failure timestamps.
+- Simulation results are not yet persisted as historical scenarios.
+- Simulation does not interact with real cloud infrastructure.
