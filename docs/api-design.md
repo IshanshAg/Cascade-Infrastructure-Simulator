@@ -1,3 +1,11 @@
+# REST API reference
+
+[Documentation](README.md) · [Security model](security.md)
+
+Use JSON under `/api/v1`. Check service health with `GET /api/v1/health`. Keep session cookies between requests and send the configured `Origin` on authenticated POST, PUT, PATCH and DELETE requests. The examples use illustrative identifiers. Replace them with IDs from your project.
+
+Project retrieval returns `data.project`. The graph is under `data.project.nodes` and `data.project.edges`. A simulation returns its result directly under `data`. A saved scenario exposes `data.graphSnapshot` and `data.result`.
+
 ## Authentication API
 
 Base URL: `/api/v1/auth`
@@ -148,13 +156,13 @@ Requests for nonexistent projects or projects belonging to another user return H
 
 ### Limitations
 
-Project listing is currently unpaginated. Concurrent graph updates use last-write-wins behavior. Project and simulation history deletion are separate database operations and are not transactional.
+Project listing is currently unpaginated. Concurrent graph updates use last-write-wins behavior. The Phase 9 design uses a transaction for project and history deletion. Concurrent scenario creation remains a limitation.
 
 ## Simulation Endpoints
 
 ### Execute Simulation
 
-POST /api/v1/projects/:id/simulate
+`POST /api/v1/projects/:id/simulate`
 
 Authentication: Required
 
@@ -162,7 +170,7 @@ Request body:
 
 ```json
 {
-    "failedNodeIds": ["node-001"]
+    "failedNodeIds": ["backend-1"]
 }
 ```
 
@@ -178,6 +186,7 @@ Response data includes:
 - Circular dependency analysis
 - Simulation warnings
 - Engine execution duration in milliseconds
+- `graphFingerprint` for the exact graph used by the engine
 
 Status codes:
 
@@ -191,7 +200,7 @@ An empty failedNodeIds array executes a baseline simulation and restores all com
 
 ### Circular Dependency Analysis
 
-GET /api/v1/projects/:id/cycles
+`GET /api/v1/projects/:id/cycles`
 
 Authentication: Required
 
@@ -219,7 +228,7 @@ Both endpoints require authentication and project ownership.
 
 ### POST /api/v1/projects/:id/simulations
 
-Creates a saved simulation scenario.
+Save the applied failure selection. First call `POST /api/v1/projects/:id/simulate` with the two actual database IDs. Copy the returned `data.failedNodeIds` and `data.graphFingerprint` into the save request. The illustrative hash below cannot substitute for the returned hash.
 
 Request body:
 
@@ -227,13 +236,14 @@ Request body:
 {
     "name": "Database Cluster Outage",
     "description": "Failure of both database instances.",
-    "failedNodeIds": ["database-001", "database-002"]
+    "failedNodeIds": ["database-001", "database-002"],
+    "graphFingerprint": "abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd"
 }
 ```
 
 The server retrieves the saved infrastructure, validates failed component identifiers, executes the simulation and stores the resulting snapshot.
 
-Returns HTTP 201 on success.
+Returns HTTP 201 on success. A missing or malformed fingerprint fails validation. A valid but outdated fingerprint returns HTTP 409 (`STALE_SIMULATION`). Reload and simulate again, even after a label or position edit. A fingerprint checks graph consistency. Ownership is checked separately.
 
 ### GET /api/v1/projects/:id/simulations
 

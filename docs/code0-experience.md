@@ -1,6 +1,12 @@
-# Code0 Development Experience
+# Code0 development experience
 
-## Activity 1 - Architecture Review
+[Documentation](README.md) · [Test evidence](testing-report.md)
+
+The five records below distinguish review suggestions from engineering decisions. Activities 01 and 03 include recorded prompts. The other records contain responses without the exact original prompts. Example code in the review records is advisory.
+
+[Activity 01](code0/activity-01-Architecture-Review.md) · [Activity 02](code0/activity-02-authentication-review.md) · [Activity 03](code0/activity-03-graph-editor-review.md) · [Activity 04](code0/activity-04-simulation-engine-review.md) · [Activity 05](code0/activity-05-final-review.md)
+
+## Activity 01 — Architecture Review
 
 ### Objective
 
@@ -59,7 +65,31 @@ The architecture review helped identify potential implementation problems before
 
 ### Independent Verification
 
-Pending manual walkthrough of dependency examples and automated engine tests during implementation.
+Subsequent evidence includes 29 passing engine tests and 14 example scenarios. The [walkthrough](walkthrough.md) demonstrates reverse propagation and redundancy.
+
+## Activity 02 — Authentication
+
+**Scope.** The extension explicitly reported that it could not inspect the repository at that stage. Its [authentication checklist](code0/activity-02-authentication-review.md) is general guidance.
+
+**Evaluation.** Keep password hashing, cookie protections, owner checks and input validation in scope. Defer password recovery and rotating refresh tokens. These require account lifecycle and revocation decisions.
+
+**Evidence.** The later authentication run passed 11 of 12 tests. Logout returned 403. Verify allowed-origin logout and cookie clearance independently from the negative origin test.
+
+## Activity 03 — Graph editor
+
+**Scope.** Review [React Flow state, serialization and validation](code0/activity-03-graph-editor-review.md).
+
+**Evaluation.** Existing checks covered duplicate edges, self-loops and missing endpoints. Reject the inverted existence condition because it could block valid links. Defer undo history and TypeScript migration.
+
+**Evidence.** The phase record reports 42 backend and 14 frontend passes at that point. Those results predate the later authentication regression. Save failure recovery still needs a browser check.
+
+## Activity 04 — Failure propagation
+
+**Scope.** Evaluate the [engine suggestions](code0/activity-04-simulation-engine-review.md) against actual dependency semantics.
+
+**Evaluation.** Keep reverse traversal and group-based redundancy. Reject threshold-based early termination because the UI needs every affected component. Count degraded components in both impact and availability. With a failed cache, 25% impact and 87.5% availability demonstrate why subtracting one metric from 100 gives the wrong answer.
+
+**Evidence.** Both database failure cases matched the expected 12.5% and 62.5% impacts. The eight-component run cannot establish maximum-graph performance. See the [test report](testing-report.md).
 
 
 ## Activity 05 — Final Security and Production Readiness Review

@@ -1,6 +1,14 @@
-# Development Log
+# Development log
 
-## Phase 2 - Environment Setup
+[Documentation](README.md) · [Consolidated verification evidence](testing-report.md)
+
+Each section describes the project at that phase. Later phases supersede earlier limitations. For example, Phase 9 introduced transactional deletion. The test report separates recorded outcomes from the [test plan](testing-plan.md).
+
+## Phase 1 — Scope and design
+
+Define the owner workflow, model dependency direction and keep propagation independent of HTTP and storage. See the [architecture review](code0/activity-01-Architecture-Review.md).
+
+## Phase 2 — Environment Setup
 
 ### Implementation
 
@@ -13,24 +21,13 @@
 - Added root-level development and testing scripts.
 - Added initial API tests using Vitest and Supertest.
 
-### Verification
-
-| Check | Result |
-|---|---|
-| Express server startup | Pending |
-| MongoDB connection | Pending |
-| Health endpoint | Pending |
-| Frontend-backend connectivity | Pending |
-| API unit tests | Pending |
-| Frontend production build | Pending |
-
 ### Known Limitations
 
 Authentication, project management and the simulation engine have not been implemented yet.
 
 The current frontend is a temporary connectivity verification screen.
 
-## Phase 3 - Database Models and Authentication
+## Phase 3 — Database Models and Authentication
 
 ### Implementation
 
@@ -46,21 +43,6 @@ The current frontend is a temporary connectivity verification screen.
 - Added an initial authenticated project dashboard.
 - Created automated authentication integration tests.
 
-### Verification
-
-| Check | Result |
-|---|---|
-| User registration | Pending |
-| Duplicate email validation | Pending |
-| Password hashing | Pending |
-| Login and logout | Pending |
-| Protected API routes | Pending |
-| Protected frontend routes | Pending |
-| Session persistence | Pending |
-| Authentication integration tests | Pending |
-| Frontend production build | Pending |
-| ESLint | Pending |
-
 ### Known Limitations
 
 - Password recovery and email verification are not implemented.
@@ -69,7 +51,7 @@ The current frontend is a temporary connectivity verification screen.
 - Project management functionality is not yet implemented.
 - Simulation result validation will be finalized with the simulation engine.
 
-## Phase 4 - Project Management
+## Phase 4 — Project Management
 
 ### Implementation
 
@@ -86,21 +68,6 @@ The current frontend is a temporary connectivity verification screen.
 - Implemented the initial infrastructure Studio route.
 - Added graph validation unit tests and project API integration tests.
 
-### Verification
-
-| Check | Result |
-|---|---|
-| Project creation | Pending |
-| Project retrieval | Pending |
-| Project updates | Pending |
-| Project deletion | Pending |
-| Ownership isolation | Pending |
-| Graph persistence | Pending |
-| Graph validation tests | Pending |
-| Project integration tests | Pending |
-| Frontend build | Pending |
-| ESLint | Pending |
-
 ### Known Limitations
 
 - The interactive infrastructure editor has not yet been implemented.
@@ -110,7 +77,7 @@ The current frontend is a temporary connectivity verification screen.
 - Project dialogs require further keyboard accessibility testing.
 - Failure simulation and infrastructure analytics are pending.
 
-## Phase 5 - Interactive Infrastructure Graph Editor
+## Phase 5 — Interactive Infrastructure Graph Editor
 
 ### Implementation
 
@@ -128,23 +95,6 @@ The current frontend is a temporary connectivity verification screen.
 - Added frontend graph utility tests.
 - Updated root testing scripts to include frontend and backend tests.
 
-### Verification
-
-| Check | Result |
-|---|---|
-| Component creation | Pending |
-| Component movement | Pending |
-| Dependency creation | Pending |
-| Graph configuration | Pending |
-| Invalid connection prevention | Pending |
-| Graph serialization | Pending |
-| MongoDB persistence | Pending |
-| Unsaved changes tracking | Pending |
-| Frontend utility tests | Pending |
-| Backend regression tests | Pending |
-| Production build | Pending |
-| ESLint | Pending |
-
 ### Known Limitations
 
 - The infrastructure editor is desktop-first.
@@ -155,7 +105,7 @@ The current frontend is a temporary connectivity verification screen.
 - Component types cannot currently be changed after creation.
 - Failure simulation and cycle analysis are not yet implemented.
 
-## Phase 6 - Failure Simulation Engine and APIs
+## Phase 6 — Failure Simulation Engine and APIs
 
 ### Implementation
 
@@ -172,34 +122,6 @@ The current frontend is a temporary connectivity verification screen.
 - Added automated simulation engine tests.
 - Added simulation performance benchmarking.
 
-### Verification
-
-| Check | Result |
-|---|---|
-| Mandatory failure propagation | Pending |
-| Optional dependency degradation | Pending |
-| Redundant dependency evaluation | Pending |
-| Multiple simultaneous failures | Pending |
-| Circular dependency termination | Pending |
-| Recovery simulation | Pending |
-| Graph immutability | Pending |
-| Simulation API | Pending |
-| API authentication | Pending |
-| Project ownership isolation | Pending |
-| Engine unit tests | Pending |
-| API integration tests | Pending |
-| Performance benchmark | Pending |
-| Regression tests | Pending |
-
-### Benchmark Results
-
-- Components: 100
-- Dependencies: 500
-- Iterations: 1000
-- Average execution time: Pending
-- P95 execution time: Pending
-- Maximum execution time: Pending
-
 ### Known Limitations
 
 - Simulation operates on saved infrastructure rather than unsaved frontend changes.
@@ -210,8 +132,7 @@ The current frontend is a temporary connectivity verification screen.
 - Simulation results are not yet persisted as historical scenarios.
 - Simulation does not interact with real cloud infrastructure.
 
-
-## Phase 7 - Simulation Interface and Recovery Analysis
+## Phase 7 — Simulation Interface and Recovery Analysis
 
 ### Implementation
 
@@ -228,27 +149,6 @@ The current frontend is a temporary connectivity verification screen.
 - Integrated navigation from the Infrastructure Studio.
 - Added simulation utility tests.
 
-### Verification
-
-| Check | Result |
-|---|---|
-| Baseline simulation | Pending |
-| Single-component failure | Pending |
-| Multiple-component failure | Pending |
-| Mandatory dependency visualization | Pending |
-| Optional dependency visualization | Pending |
-| Redundant dependency visualization | Pending |
-| Propagation log | Pending |
-| Circular dependency warnings | Pending |
-| Individual recovery | Pending |
-| Complete recovery | Pending |
-| Recovery metrics | Pending |
-| Original graph preservation | Pending |
-| Frontend utility tests | Pending |
-| Regression tests | Pending |
-| Production build | Pending |
-| ESLint | Pending |
-
 ### Known Limitations
 
 - Simulation results are maintained in memory and are not yet persisted.
@@ -259,7 +159,7 @@ The current frontend is a temporary connectivity verification screen.
 - Concurrent modifications from another browser session may require reloading the workspace.
 - Recovery comparisons describe deterministic model states rather than real-world recovery time.
 
-## Phase 8 - Analytics, Resilience Scoring and Simulation History
+## Phase 8 — Analytics, Resilience Scoring and Simulation History
 
 ### Implementation
 
@@ -278,26 +178,6 @@ The current frontend is a temporary connectivity verification screen.
 - Added graph configuration comparison.
 - Added analytics engine and history utility tests.
 - Extended API integration tests.
-
-### Verification
-
-| Check | Result |
-|---|---|
-| Critical component ranking | Pending |
-| Resilience score calculation | Pending |
-| Single point of failure detection | Pending |
-| Analytics API | Pending |
-| Analytics dashboard | Pending |
-| Scenario persistence | Pending |
-| History pagination | Pending |
-| Historical snapshot preservation | Pending |
-| Scenario replay | Pending |
-| Scenario comparison | Pending |
-| Scenario deletion | Pending |
-| Project ownership isolation | Pending |
-| Automated tests | Pending |
-| Production build | Pending |
-| ESLint | Pending |
 
 ### Known Limitations
 
@@ -323,14 +203,14 @@ The current frontend is a temporary connectivity verification screen.
 - Reviewed authentication cookie and JWT security.
 - Added transactional project deletion.
 - Added graph fingerprints to prevent stale simulation saving.
-- Added security integration tests.
+- Defined security integration checks. The recorded run had an empty dedicated security suite.
 - Added maximum-size graph performance benchmarks.
 - Implemented a global frontend error boundary.
 - Added reusable loading and error states.
 - Added a dedicated 404 page.
 - Improved expired-session handling.
 - Standardized interface colors and accessibility styles.
-- Conducted responsive layout and end-to-end testing.
+- Checked keyboard workflows with simulated API responses. Live end-to-end testing remains open.
 - Conducted the final Code0 review.
 
 ### Documentation
@@ -340,21 +220,6 @@ The current frontend is a temporary connectivity verification screen.
 - Known limitations
 - Code0 final review and independent evaluation
 
-### Verification
+## Phase 10 — Deployment
 
-| Verification | Result |
-|---|---|
-| Backend automated tests | Pending |
-| Frontend automated tests | Pending |
-| Security tests | Pending |
-| Performance benchmarks | Pending |
-| Manual functional tests | Pending |
-| Responsive testing | Pending |
-| Accessibility review | Pending |
-| Production build | Pending |
-| ESLint | Pending |
-| Dependency audit | Pending |
-| Code0 final review | Pending |
-| Credential safety | Pending |
-
-Update all implementation and verification entries according to the actual completed work.
+Configure Express to serve the production React build after API routes. Install client development dependencies during the Render build. Add stage-specific startup diagnostics. The last run identified a MongoDB URI validation failure before database access. See the [deployment guide](deployment.md).

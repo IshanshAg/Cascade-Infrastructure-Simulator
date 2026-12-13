@@ -1,6 +1,6 @@
-# Code0 Development Experience
+# Activity 01 — Architecture review
 
-## Activity 1 - Architecture Review
+[Review journal](../code0-experience.md) · Original planning record
 
 ### Objective
 
@@ -59,4 +59,4 @@ The architecture review helped identify potential implementation problems before
 
 ### Independent Verification
 
-Pending manual walkthrough of dependency examples and automated engine tests during implementation.
+Verification was planned at this stage. See the [later scenario results](../testing-report.md).

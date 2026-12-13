@@ -1,4 +1,6 @@
-## Activity 3 - Infrastructure Graph Editor Review
+# Activity 03 — Infrastructure graph editor review
+
+[Review journal](../code0-experience.md) · Historical test counts reflect this phase only.
 
 ### Objective
 

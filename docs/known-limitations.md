@@ -1,4 +1,6 @@
-# Known Limitations
+# Known limitations
+
+[Documentation](README.md) · [Test report](testing-report.md)
 
 ## Simulation Model
 

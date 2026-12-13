@@ -1,6 +1,10 @@
+# Activity 02 — Authentication review
+
+[Review journal](../code0-experience.md) · General guidance from Code0. No exact prompt was recorded.
+
 No Cascade code is indexed on this machine, and no repository is checked out — so I can't review your actual files line-by-line yet. Below is a focused review checklist for each area you asked about, with the specific issues to look for, their impact, and minimal fixes. If you share the auth files (or add the repository so I can index it), I'll give you exact line-level feedback.
 
-\---
+---
 
 **1. User Model — Password Storage & Hashing**
 
@@ -14,7 +18,7 @@ No Cascade code is indexed on this machine, and no repository is checked out —
 
 **Minimal change:** Add `select: false` to the password field, hash with `bcrypt` (salt 10) in `pre('save')` only when `isModified('password')`, and validate length before hashing.
 
-\---
+---
 
 **2. JWT & Cookie Security**
 
@@ -29,7 +33,7 @@ No Cascade code is indexed on this machine, and no repository is checked out —
 
 **Minimal change:** Set `httpOnly`, `secure`, `sameSite` on the auth cookie; keep access TTL short; read `JWT_SECRET` from env with a startup assertion.
 
-\---
+---
 
 **3. Missing Request Validations**
 
@@ -42,7 +46,7 @@ No Cascade code is indexed on this machine, and no repository is checked out —
 
 **Minimal change:** Add a shared validation middleware (e.g., `express-validator` or Joi) on `/register` and `/login` for required fields + email format. Return 400 with field-specific errors.
 
-\---
+---
 
 **4. Duplicate Email Registration & Race Conditions**
 
@@ -54,7 +58,7 @@ No Cascade code is indexed on this machine, and no repository is checked out —
 
 **Minimal change:** Add unique index on `email`, lowercase on save (`email.toLowerCase()` in `pre('save')` or schema setter), and wrap create in try/catch for `code === 11000` → return 409 "Email already registered".
 
-\---
+---
 
 **5. Authentication Error Handling**
 
@@ -67,7 +71,7 @@ No Cascade code is indexed on this machine, and no repository is checked out —
 
 **Minimal change:** Create `authMiddleware` that verifies JWT, attaches `req.user`, and returns 401 on any failure. Central error handler converts errors to JSON with status codes.
 
-\---
+---
 
 **6. Missing or Insufficient Test Cases**
 
@@ -82,7 +86,7 @@ No Cascade code is indexed on this machine, and no repository is checked out —
 
 **Minimal change:** Add a test file per module (`auth.service.test.ts`, `auth.controller.test.ts`, `auth.middleware.test.ts`) using Jest/Vitest + supertest. Start with 6–8 tests covering the rows above; you don't need 100% coverage for 72h.
 
-\---
+---
 
 **Suggested Minimal File Layout (if you don't have it yet)**
 
@@ -98,6 +102,6 @@ server/src/
 └── middleware/errorHandler.ts # central JSON error handler
 ```
 
-\---
+---
 
 **Next step:** Paste the contents of your `User` model, auth service, controller, JWT utility, auth middleware, validation, and routes (or add the repo so I can index it), and I'll give you exact line-by-line issues and minimal edits.

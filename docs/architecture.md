@@ -1,3 +1,19 @@
+# Architecture and simulation model
+
+[Documentation](README.md) · [API reference](api-design.md) · [Worked example](walkthrough.md)
+
+## Request flow
+
+```mermaid
+flowchart LR
+    A[React and Zustand] --> B[Express API]
+    B --> C[Project services]
+    C --> D[(MongoDB)]
+    C --> E[Simulation engine]
+```
+
+React Flow renders the graph. Express handles request validation and session checks. Services load the owner's project and pass plain graph data to the engine. MongoDB stores users, projects and saved scenarios separately. This separation lets tests run the engine without a database.
+
 ## Infrastructure Graph Editor
 
 The infrastructure editor uses React Flow to represent infrastructure components as directed graph nodes and their dependencies as edges.
@@ -75,7 +91,7 @@ The engine constructs forward and reverse adjacency structures. Explicitly faile
 
 Component states follow the precedence:
 
-Failed > Unavailable > Degraded > Operational
+**Failed → Unavailable → Degraded → Operational** (highest priority first)
 
 State transitions are monotonic during a simulation, ensuring termination even when circular dependencies exist.
 
@@ -106,7 +122,7 @@ Blast radius measures the percentage of failed, unavailable and degraded compone
 
 Availability measures the percentage of operational and degraded components.
 
-These are deterministic model-based metrics rather than measured production reliability statistics.
+A degraded component counts toward both metrics. For example, one failed cache and one degraded service among eight components give 25% blast radius and 87.5% availability.
 
 ### Persistence
 
@@ -198,6 +214,8 @@ For mandatory-only dependency graphs, the propagation portion has a time complex
 Mixed dependency types and cycle-path extraction introduce additional processing costs.
 
 ## Simulation History
+
+On save, the server compares the simulation fingerprint with the current graph and rejects stale results. It computes the result itself.
 
 Simulation scenarios are stored in a separate MongoDB collection.
 

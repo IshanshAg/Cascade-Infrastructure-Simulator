@@ -1,4 +1,8 @@
-# Cascade Security Architecture
+# Security and data integrity
+
+[Documentation](README.md) · [Verification plan](testing-plan.md)
+
+These controls describe the application design. The [test report](testing-report.md) records which checks have run.
 
 ## Authentication
 
@@ -6,13 +10,13 @@ Cascade uses JWT-based authentication with HttpOnly cookies. Passwords are hashe
 
 JWT verification restricts the accepted signing algorithm to HS256.
 
-Production authentication cookies require HTTPS.
+Production cookies use Secure, HttpOnly, SameSite=Lax and path `/`. Use HTTPS in production.
 
 ## Authorization
 
 All project, simulation, analytics and history operations enforce project ownership.
 
-Unauthorized access to another user's resources returns HTTP 404 to reduce resource enumeration.
+Authenticated access to another user's resources returns HTTP 404 to reduce resource enumeration.
 
 ## Input Validation
 
@@ -36,7 +40,7 @@ Project deletion uses a MongoDB transaction to remove the project and associated
 
 Saved simulation results are generated on the backend.
 
-Graph fingerprints prevent scenarios from being saved against infrastructure that differs from the graph originally simulated.
+The server compares the supplied graph fingerprint with a SHA-256 digest of the saved nodes and edges. Positions and labels participate in the digest. A mismatch returns HTTP 409. This check detects stale input and does not replace ownership checks or coordinate simultaneous writes.
 
 ## Error Handling
 
